@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 编程时代的代码理解力</title>
+<meta name="description" content="AI 编程时代的代码理解力：Google 等公司的组织规则与一线工程师的个人方法。">
+<style>
+:root{
+  --bg:#f5f7fb; --paper:#ffffff; --ink:#1f2329; --sub:#5b6470; --line:#e4e8ef;
+  --accent:#2f6fed; --accent-soft:#eaf1ff; --code-bg:#f6f8fa; --quote:#6b7684;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+#sidebar{position:fixed;inset:0 auto 0 0;width:290px;background:var(--paper);border-right:1px solid var(--line);
+  padding:22px 18px 40px;overflow-y:auto;z-index:20}
+#sidebar .brand{font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--ink);margin:0 0 2px}
+#sidebar .brand small{display:block;font-weight:400;color:var(--sub);font-size:12px;margin-top:4px}
+#sidebar .toc{margin-top:16px}
+#sidebar .toc ul{list-style:none;margin:0;padding-left:0}
+#sidebar .toc ul ul{padding-left:14px;margin-top:2px}
+#sidebar .toc li{margin:0}
+#sidebar .toc a{display:block;padding:4px 8px;border-radius:6px;color:var(--sub);font-size:13.5px;line-height:1.55}
+#sidebar .toc a:hover{background:var(--accent-soft);color:var(--accent);text-decoration:none}
+#sidebar .toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#sidebar .toc > ul > li > a{font-weight:600;color:var(--ink)}
+#progress{position:fixed;top:0;left:290px;right:0;height:3px;background:transparent;z-index:30}
+#progress > i{display:block;height:3px;width:0;background:var(--accent)}
+#menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:40;background:var(--paper);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font-size:16px;cursor:pointer}
+main{margin-left:290px;padding:42px 28px 90px}
+article{max-width:860px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:46px 54px 60px;box-shadow:0 1px 2px rgba(15,23,42,.03),0 8px 30px rgba(15,23,42,.05)}
+.cover{max-width:860px;margin:0 auto 28px;background:linear-gradient(135deg,#eef4ff 0%,#ffffff 60%);border:1px solid var(--line);
+  border-radius:14px;padding:38px 54px}
+.cover h1{margin:0;font-size:32px;line-height:1.35;letter-spacing:-.01em}
+.cover p{margin:10px 0 0;color:var(--sub);font-size:16px}
+.cover .meta{margin-top:18px;color:var(--sub);font-size:13px}
+article h1{font-size:28px}
+article h2{font-size:24px;margin:46px 0 14px;padding-top:8px;border-top:1px solid var(--line);letter-spacing:-.01em}
+article h2:first-of-type{border-top:0;margin-top:0}
+article h3{font-size:19px;margin:32px 0 10px}
+article h4{font-size:16px;margin:24px 0 8px}
+article p{margin:12px 0;overflow-wrap:anywhere}
+article ul,article ol{padding-left:22px;margin:10px 0}
+article li{margin:5px 0;overflow-wrap:anywhere}
+article blockquote{margin:16px 0;padding:8px 16px;border-left:3px solid var(--accent);background:#f7faff;color:#3b4656;border-radius:0 8px 8px 0}
+article blockquote p{margin:6px 0}
+article table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;line-height:1.65;display:block;overflow-x:auto}
+article th,article td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+article th{background:#f3f6fb;font-weight:600}
+article tr:nth-child(even) td{background:#fafbfe}
+article code{font-family:var(--mono);font-size:13px;background:var(--code-bg);padding:2px 5px;border-radius:4px}
+article pre{position:relative;background:#f6f8fa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:14px 0}
+article pre code{background:none;padding:0;font-size:12.7px;line-height:1.65;white-space:pre}
+article pre .copy{position:absolute;top:8px;right:8px;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--sub);
+  border-radius:6px;padding:3px 8px;cursor:pointer;opacity:0;transition:.15s}
+article pre:hover .copy{opacity:1}
+article pre .copy:hover{color:var(--accent);border-color:var(--accent)}
+article hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+article strong{font-weight:650}
+footer{max-width:860px;margin:22px auto 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (max-width:980px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s ease}
+  #sidebar.open{transform:none}
+  #menu-btn{display:block}
+  main{margin-left:0;padding:54px 14px 60px}
+  article{padding:26px 20px 40px}
+  .cover{padding:26px 20px}
+  .cover h1{font-size:25px}
+  #progress{left:0}
+}
+@media print{
+  #sidebar,#menu-btn,#progress{display:none}
+  main{margin:0;padding:0}
+  article{box-shadow:none;border:0;padding:0}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<button id="menu-btn" aria-label="目录">☰</button>
+<div id="progress"><i></i></div>
+<aside id="sidebar">
+  <div class="brand">AI 编程时代的代码理解力<small>组织规则 · 个人方法 · 场景手册</small></div>
+  <nav class="toc"><div class="toc">
+<ul>
+<li><a href="#_1">前言</a></li>
+<li><a href="#_2">第一章 速度与理解之间的裂缝</a><ul>
+<li><a href="#11-75-ai">1.1 75% 的新代码由 AI 生成</a></li>
+<li><a href="#12-173073">1.2 三个数字：17%、30%、73%</a></li>
+<li><a href="#13">1.3 为什么「看起来对」最危险</a></li>
+<li><a href="#14">1.4 这本书要回答的问题</a></li>
+</ul>
+</li>
+<li><a href="#_3">第二章 概念框架：卸载、投降与理解力债</a><ul>
+<li><a href="#21">2.1 认知卸载与认知投降</a></li>
+<li><a href="#22">2.2 理解力债与认知债</a></li>
+<li><a href="#23">2.3 意图债与编排税</a></li>
+<li><a href="#24">2.4 技能衰退</a></li>
+<li><a href="#25">2.5 小结：校准是核心技能</a></li>
+</ul>
+</li>
+<li><a href="#_4">第三章 组织怎么做：把「必须理解」写成规则</a><ul>
+<li><a href="#31-google">3.1 Google 的语境</a></li>
+<li><a href="#32-chromium">3.2 Chromium：作者必须自审并理解</a></li>
+<li><a href="#33">3.3 评审是学习契约</a></li>
+<li><a href="#34-go-ai">3.4 Go 团队：能解释每一行，AI 不得署名</a></li>
+<li><a href="#35">3.5 面试改革：代码理解轮</a></li>
+<li><a href="#36-dora-2025-trust-but-verify">3.6 DORA 2025：放大器与 trust but verify</a></li>
+<li><a href="#37">3.7 组织做法的四条共同结构</a></li>
+</ul>
+</li>
+<li><a href="#_5">第四章 个人方法论：六条原则</a><ul>
+<li><a href="#41">4.1 原则一：先预测，再看答案</a></li>
+<li><a href="#42-ai-pr">4.2 原则二：把 AI 输出当同事的 PR 读</a></li>
+<li><a href="#43">4.3 原则三：追问、反驳、自测</a></li>
+<li><a href="#44">4.4 原则四：用证据收尾</a></li>
+<li><a href="#45">4.5 原则五：小单位——审的单位就是理解的单位</a></li>
+<li><a href="#46">4.6 原则六：刻意练习与手写校准</a></li>
+<li><a href="#47">4.7 一个完整的工作循环</a></li>
+<li><a href="#48-anthropic-claude-code">4.8 Anthropic 与 Claude Code 团队的经验</a></li>
+</ul>
+</li>
+<li><a href="#google-cloud-pr">第五章 七层审查法：Google Cloud 的大 PR 工作流</a><ul>
+<li><a href="#50">5.0 前提：先问能不能小</a></li>
+<li><a href="#51-ai">5.1 第一层：自动 AI 评审 + 严重度投票</a></li>
+<li><a href="#52-agent-diff">5.2 第二层：与 agent 交互式审 diff</a></li>
+<li><a href="#53-testingmd">5.3 第三层：用 TESTING.md 审计测试覆盖</a></li>
+<li><a href="#54-repo-walkthrough">5.4 第四层：用 repo-walkthrough 看结构</a></li>
+<li><a href="#55-qa">5.5 第五层：多视口视觉 QA</a></li>
+<li><a href="#56">5.6 第六层：音频审查</a></li>
+<li><a href="#57-pass">5.7 第七层：最后的可靠性、简化、安全 pass</a></li>
+<li><a href="#58">5.8 一页流程</a></li>
+</ul>
+</li>
+<li><a href="#_6">第六章 放进日常工作：七个场景</a><ul>
+<li><a href="#61-spring-boot-vue">6.1 新需求开发（Spring Boot 接口 + Vue 页面）</a></li>
+<li><a href="#62">6.2 接手存量代码 / 读懂一个模块</a></li>
+<li><a href="#63-debug">6.3 Debug（异常 / 日志）</a></li>
+<li><a href="#64-ai-pr">6.4 审查 AI 生成的大 PR</a></li>
+<li><a href="#65-docker-compose-k8s-yaml-nginx">6.5 写配置与部署文件（Docker Compose / K8s YAML / Nginx）</a></li>
+<li><a href="#66-rust-gpui-agentscope">6.6 学新栈（Rust / gpui / AgentScope 等）</a></li>
+<li><a href="#67">6.7 写文档 / 教程 / 精读</a></li>
+</ul>
+</li>
+<li><a href="#_7">第七章 团队与制度：让理解力成为组织能力</a><ul>
+<li><a href="#71">7.1 写进规则文件</a></li>
+<li><a href="#72">7.2 评审清单</a></li>
+<li><a href="#73-ship-learn">7.3 两个指标：ship 与 learn</a></li>
+<li><a href="#74">7.4 反合理化表</a></li>
+</ul>
+</li>
+<li><a href="#_8">第八章 边界与争论</a><ul>
+<li><a href="#81">8.1 不需要维护全量模型</a></li>
+<li><a href="#82">8.2 哪些可以全权委托</a></li>
+<li><a href="#83-ai">8.3 不是反 AI，是姿态</a></li>
+<li><a href="#84">8.4 工具侧的可能性</a></li>
+<li><a href="#85">8.5 最后一个问题</a></li>
+</ul>
+</li>
+<li><a href="#a">附录 A 提示词速查</a></li>
+<li><a href="#b">附录 B 研究数据与口径</a></li>
+<li><a href="#c">附录 C 来源与延伸阅读</a></li>
+</ul>
+</div>
+</nav>
+</aside>
+<main>
+  <header class="cover">
+    <h1>AI 编程时代的代码理解力</h1>
+    <p>从 Google 的组织规则到一线工程师的个人方法</p>
+    <div class="meta">电子书 · 基于 Chromium / Go 团队政策、Google Cloud 与 Anthropic 研究、Addy Osmani 与 Kent Beck 的公开文章与演讲整理</div>
+  </header>
+  <article>
+<p><strong>从 Google 的组织规则到一线工程师的个人方法</strong></p>
+<blockquote>
+<p>一本关于「怎么在用 AI 写代码的同时，仍然真正懂自己的系统」的小书。</p>
+</blockquote>
+<hr />
+<h2 id="_1">前言</h2>
+<p>过去一年，写代码这件事变便宜了。一个提示词可以换来几百行能编译、能跑、测试还能通过的代码。但另一件事没有变便宜：<strong>理解</strong>。</p>
+<p>这本书不谈模型排行榜，也不谈提示词玄学。它讨论一个更慢、更长期的问题：当 AI 承担了越来越多的编码工作，工程师如何保持对系统的理解——组织用什么规则守住底线，顶级工程师用什么习惯守住自己的判断力，以及你明天上班可以怎么做。</p>
+<p>全书分三部分：</p>
+<ol>
+<li><strong>问题与概念</strong>（第一、二章）：为什么「理解」会悄悄流失，流失的机制是什么。</li>
+<li><strong>方法</strong>（第三至五章）：Google 把要求写成了什么规则；一线工程师总结出哪些可复制的原则；Google Cloud 团队如何审查上千行的 AI 生成 PR。</li>
+<li><strong>落地</strong>（第六至八章）：七个日常工作场景的操作步骤与提示词、团队制度、边界与争论。</li>
+</ol>
+<hr />
+<h2 id="_2">第一章 速度与理解之间的裂缝</h2>
+<h3 id="11-75-ai">1.1 75% 的新代码由 AI 生成</h3>
+<p>2026 年 4 月，Google CEO 桑达尔·皮查伊公开表示：Google 内部<strong>新增代码的 75% 由 AI 生成、并由人类工程师审查</strong>。这个数字在 2024 年 10 月还只是约四分之一，2025 年秋天到了 50%。</p>
+<p>这不只是 Google 的故事。Google Cloud 的 DORA 团队 2025 年对近 5000 名技术从业者的调查显示：<strong>90% 的人在工作中使用 AI</strong>（同比 +14%），中位数每天用 2 小时，65% 的人重度依赖它，超过 80% 的人认为生产力提高了，59% 的人认为代码质量变好了。</p>
+<p>同时，<strong>30% 的人对 AI 的信任很低或完全不信任</strong>（23% 「有一点」+ 7% 「完全不」），只有 24% 表示「很信任」或「极其信任」。报告把这种「用得多、信得少」的状态称为信任悖论，并给了一个朴素建议：<strong>trust but verify（信任，但要验证）</strong>。</p>
+<h3 id="12-173073">1.2 三个数字：17%、30%、73%</h3>
+<p><strong>17%</strong> —— Anthropic 在 2026 年 1 月发表了一项随机对照试验（arXiv:2601.20245）。他们招募了 52 名主要处于初级水平的软件工程师，让所有人学习同一个陌生 Python 库 Trio，随机分成两组：一组可以随时用 AI 助手，另一组只能手写。两周后（同一实验流程内）进行理解测验。</p>
+<p>结果：<strong>AI 组平均 50 分，手写组 67 分</strong>，低了 17%，相当于将近两个等级（Cohen's d = 0.738，p = 0.01）。AI 组只快了约两分钟，且不显著。<strong>分差最大的是调试题</strong>——也就是说，受影响最重的恰好是「判断代码哪里错、为什么错」的能力。</p>
+<p>但研究还有一个更重要的发现：<strong>用法决定结果</strong>。在 AI 组内部，用 AI 问概念、让 AI 解释、边写边追问的人，测验平均在 65 分以上；把 AI 生成代码直接拿来用的人，低于 40 分。作者把前一类模式命名为「先生成再理解」「生成时同时要解释」「只问概念问题自己写」，后一类命名为「全权委托」和「让 AI 替我调试」。</p>
+<p><strong>30%</strong> —— Go 语言团队在 2026 年 12 月 14 日的官方博客中披露：过去三个月，Go 项目的代码变更（CL）数量是去年同期的两倍多，「随手提交」类贡献变成三倍，但<strong>成功合入率降到了 30%</strong>。理由很直接：LLM 让生成代码变便宜，也让「不理解项目就提交」变便宜，维护者要替这些提交承担审核与长期维护的成本。</p>
+<p><strong>73%</strong> —— 沃顿商学院 Steven Shaw 与 Gideon Nave 的论文《Thinking - Fast, Slow, and Artificial: How AI is Reshaping Human Reasoning and the Rise of Cognitive Surrender》报告了三个实验（1372 名参与者）：只要 AI 可用，即使它给出的是<strong>错误答案</strong>，参与者也有 <strong>73%</strong> 的概率照单全收；更糟的是，他们的<strong>信心还上升了</strong>。他们把这种现象叫作「认知投降（cognitive surrender）」。</p>
+<h3 id="13">1.3 为什么「看起来对」最危险</h3>
+<p>软件工程和其他知识工作不同之处在于：<strong>AI 生成的代码天然通过「表面正确」的检验</strong>。它能编译、能过 linter、能跑起来、命名还像那么回事。多数领域没有这么强的「看起来合理」过滤器，软件有——而且它是错误的过滤器。</p>
+<p>研究记录里有一组反复出现的场景：</p>
+<ul>
+<li><strong>读 diff</strong>：600 行的 PR，变量名合理、测试绿了，你扫一遍点了通过。但中间某处事务边界的顺序变了，或某个边界条件的默认值被翻转了。你并没有真的评审，你只是<strong>批准</strong>了它。</li>
+<li><strong>调 bug</strong>：堆栈看起来很吓人，你贴给 AI，它给了一个修复，症状消失，你继续。两周后相关症状又出现，你才意识到自己从未理解过最初的 bug——只是移除了它的表层表达。</li>
+<li><strong>做设计决定</strong>：你不确定该用队列还是直接调用，问 AI，它选了一个并给出一段听上去很在理的理由，你采用了。你同时接受了它对问题的<strong>框定</strong>和它的<strong>答案</strong>。</li>
+<li><strong>学新东西</strong>：用 AI 生成代码来学新库，当时觉得会了；几天后测验，概念、读代码、调试全面下滑。</li>
+</ul>
+<p>这些场景有一个共同点：<strong>AI 给出了一个完整的答案，而你接受了它，而不是形成自己的独立判断</strong>。从内部感受上，「真的理解了」和「只是看过」几乎无法区分——这正是问题所在。</p>
+<h3 id="14">1.4 这本书要回答的问题</h3>
+<p>所以问题不是「要不要用 AI」——几乎所有团队都在用。问题是：</p>
+<blockquote>
+<p>怎样让 AI 提高产出，同时不让「理解」持续流失？</p>
+</blockquote>
+<p>下面三章分别从<strong>语言</strong>（概念）、<strong>组织</strong>（规则）和<strong>个人</strong>（习惯）三个层次回答。</p>
+<hr />
+<h2 id="_3">第二章 概念框架：卸载、投降与理解力债</h2>
+<h3 id="21">2.1 认知卸载与认知投降</h3>
+<p>沃顿的论文给了一对很有用的区分：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>认知卸载（Cognitive offloading）</th>
+<th>认知投降（Cognitive surrender）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你交出去的是什么</td>
+<td>「怎么做」</td>
+<td>「是什么」的判断权</td>
+</tr>
+<tr>
+<td>你是否还拥有判断</td>
+<td>是；结果不合理你会介入</td>
+<td>否；AI 输出直接成为「你的」答案</td>
+</tr>
+<tr>
+<td>日常例子</td>
+<td>用计算器、GPS、搜索引擎</td>
+<td>600 行 PR 扫一眼就批准</td>
+</tr>
+<tr>
+<td>后果</td>
+<td>效率提升</td>
+<td>独立观点消失，且自己察觉不到</td>
+</tr>
+</tbody>
+</table>
+<p>Addy Osmani 在他的文章《Cognitive Surrender》里补了一个中间态——<strong>deferral（递延）</strong>：你还会看一眼输出，但那是扫一眼；上一次你看的是完整推理，这一次只看了结论，下一次只看了目录，再下一次你被问到某一行，答不上来了。</p>
+<p>判断自己在哪一边，有一个校准问题：<strong>我是否对这个答案形成了独立观点，还是整体采纳了模型的看法？</strong></p>
+<h3 id="22">2.2 理解力债与认知债</h3>
+<p><strong>理解力债（comprehension debt）</strong> 是 Addy Osmani 推广的说法（他归功于 Jeremy Twei）：<strong>代码库里已有的代码，与任何人类真正理解的那部分之间的差距</strong>。</p>
+<p>它有几个反直觉的性质：</p>
+<ul>
+<li><strong>不会像技术债那样发出声响</strong>。技术债会以构建变慢、依赖缠绕来提醒你；理解力债的特征是「代码看着很干净、测试很绿、信心很高」。它总是在最糟的时刻被结算——线上出事，没人能从原理上讲清系统怎么工作。</li>
+<li><strong>会复利</strong>。每一次「投降」都像一笔小额贷款：你又多了一块自己不完全理解的代码；下次改这块，更容易再次投降，因为要形成独立观点，得先把上次跳过的部分补回来。投降是路径依赖的。</li>
+<li><strong>可恢复，但需要动作</strong>。Margaret-Anne Storey 记录过一个学生团队在第七周撞墙：改任何小地方都会崩，因为没人能解释设计决策从何而来。后来他们靠「写下来、要求解释、做小实验」一点点重建。</li>
+</ul>
+<p>Addy 同时提醒：不需要在大脑里维护整个代码库的模型。Anthropic 的 Claude Code 团队公开说他们也是<strong>按需重建理解</strong>：需要改哪一块，让 AI 讲清那一小块。要紧的是<strong>知道自己哪里不懂</strong>。</p>
+<h3 id="23">2.3 意图债与编排税</h3>
+<ul>
+<li><strong>意图债（intent debt）</strong>：没有写下来的目标、约束与取舍，存在于别人的产物里（通常是你没参与设计、但继承了代码的系统）。理解力债是「我不懂这段代码」，意图债是「我不知道当初为什么这么做」。两者叠加，系统就变成了只能运行、不能演进的黑箱。</li>
+<li><strong>编排税（orchestration tax）</strong>：agent 生成的速度，与你「敢在它上面署名」的速度之间的差。当积压的 PR 越来越多，你会开始跳过真正的审查——这时你不再是在评审，而是在<strong>希望</strong>它没问题。</li>
+</ul>
+<h3 id="24">2.4 技能衰退</h3>
+<p>Addy 的另一篇文章《Agentic Skill Decay》用一句话概括：<strong>Mastery still comes from doing the reps（熟练依然来自重复练习）</strong>。</p>
+<p>在他还是新人的时候，「reps」是写作过程的一部分：试不同写法、调试失败、读别人的代码、读大量文档。agent 能替人跳过其中大部分，于是<strong>积累 rep 必须变成刻意行为</strong>。</p>
+<p>他给新人的建议：</p>
+<ul>
+<li>在向 AI 提问前先形成假设；</li>
+<li>多问「为什么」；</li>
+<li>读 diff，试着预测什么会出错；</li>
+<li>偶尔完全自己动手。</li>
+</ul>
+<h3 id="25">2.5 小结：校准是核心技能</h3>
+<p>Shaw 自己强调，认知投降不等于「AI 不好」。很多场景下 AI 确实能改善判断。真正的问题是<strong>校准（calibration）</strong>：</p>
+<blockquote>
+<p>知道什么时候 AI 在帮你思考，什么时候它在悄悄替你想。</p>
+</blockquote>
+<p>把这套概念记住，后面的组织规则和个人方法都有同一个目的：<strong>给你的判断力装上锚点</strong>。</p>
+<hr />
+<h2 id="_4">第三章 组织怎么做：把「必须理解」写成规则</h2>
+<h3 id="31-google">3.1 Google 的语境</h3>
+<p>在「75% 新代码由 AI 生成」的公司里，「理解」不再能靠默认获得，只能靠制度。Google 体系里公开可见的做法来自四个地方：<strong>Chromium 项目的 AI 政策、Go 语言团队的贡献政策、面试流程的调整、以及 Google Cloud 的 DORA 研究</strong>。</p>
+<h3 id="32-chromium">3.2 Chromium：作者必须自审并理解</h3>
+<p>Chromium 源码里的 <code>agents/ai_policy.md</code> 是这份规则中最明确的一份。核心条款：</p>
+<ul>
+<li><strong>作者必须自审并理解</strong>所有代码与文档改动（无论是否使用 AI），再提交评审；要能回答评审者关于改动的问题。</li>
+<li>作者<strong>应当</strong>在评审评论、CL 描述或代码注释中<strong>标出自己没把握、且有 AI 协助的部分</strong>。</li>
+<li>账号提交的 CL 如果并非由账号背后的人真正理解，<strong>可能失去 committer 资格</strong>；警告后再犯，<strong>可能被封禁</strong>。</li>
+<li><strong>不得把与人的讨论交给 agent</strong>：如果 AI 提了 bug 或 CL，人类在下面留了反馈，必须由操作该 agent 的人亲自回应；可以用 AI 起草，但必须自己读完、核对、明确批准后发送。</li>
+<li>作者必须声明提交内容为原创。</li>
+</ul>
+<p>注意这条规则的设计思路：它不是禁止 AI，而是<strong>把责任钉在署名的人身上</strong>，并要求把「不确定」显式暴露出来，让评审者的时间花在真正需要人的地方。</p>
+<h3 id="33">3.3 评审是学习契约</h3>
+<p>Chromium 的 <code>docs/accountability.md</code> 进一步定义了作者和评审者的关系，其中有四条原则：</p>
+<ol>
+<li><strong>作者对正确性和质量负根本责任</strong>——包括理解改动的影响、及时处理回归、写复盘。</li>
+<li>评审者负责及时反馈。</li>
+<li><strong>作者对「从反馈中学习」负责</strong>：评审的重要目的之一，是让作者将来<strong>不需要</strong>评审。</li>
+<li>评审者要让自己的时间产生最大回报。</li>
+</ol>
+<p>第四条下面有一句很有力的话：<strong>如果评审意见只是被喂给 agent 修改产物、然后被遗忘，这是对稀缺评审时间的净负投入。</strong></p>
+<p>对个人来说，这是一条很实用的自检：每收到一条评审意见，问自己「下次怎么不再犯」，而不是「怎么让 agent 快速改掉」。</p>
+<h3 id="34-go-ai">3.4 Go 团队：能解释每一行，AI 不得署名</h3>
+<p>2026 年 12 月 14 日，Go 团队发布《Go Contributions in the LLM Era》，把对贡献者的期待写成政策（原因见 1.2 的 30% 合入率）。逐条：</p>
+<ol>
+<li>请求评审前<strong>先自审</strong>，包括整理 LLM 生成的内容；</li>
+<li>代码和文档符合项目既有规范；</li>
+<li><strong>能详细解释改动的每一行</strong>，能详细讨论自己评论的 issue；</li>
+<li><strong>AI 工具不得列为 co-author</strong>——只有人类能承担这份责任，也只有人类能签 CLA；</li>
+<li>bug 报告和修复必须说明「为什么重要」（影响半径、是否影响真实用户）；</li>
+<li>CL 描述顶部要有<strong>简洁摘要，最好手写</strong>；</li>
+<li>不满足者，维护者<strong>可以不开审直接关单</strong>；屡犯者可能被禁止贡献。</li>
+</ol>
+<p>第 6 条背后的设计很值得借鉴：<strong>写摘要是一个后闸（backstop）</strong>。写不出一段连贯的变更说明，通常说明你并没有真正理解这次改动。LLM 也能写摘要，但它往往冗长、抓不住重点——所以「手写」本身就是一次理解力检验。</p>
+<h3 id="35">3.5 面试改革：代码理解轮</h3>
+<p>2026 年 10 月 Business Insider 报道，Google 在部分美国团队（据称从 Google Cloud 与 Platforms &amp; Devices 开始）试点一个新的面试环节：<strong>code comprehension round（代码理解轮）</strong>。</p>
+<ul>
+<li>候选人拿到的<strong>不是空白编辑器</strong>，而是一份<strong>现成的代码库</strong>；</li>
+<li><strong>允许使用 Gemini</strong>；</li>
+<li>任务是：读懂它、找 bug、改进性能、改代码；</li>
+<li>面试官评的是：<strong>你怎么向 AI 提问、怎么验证它的输出、怎么调试</strong>——而不是你写了多少代码。</li>
+</ul>
+<p>Google 发言人表示「AI fluency（AI 熟练度）是所有软件工程岗位的要求」，但仍称整个方案处于试点。</p>
+<p>这条对个人的启示比面试本身大：<strong>「能读懂别人（或 AI）写的代码，并验证它」正在成为比「从零写代码」更核心的考核项。</strong></p>
+<h3 id="36-dora-2025-trust-but-verify">3.6 DORA 2025：放大器与 trust but verify</h3>
+<p>Google Cloud 的 DORA 团队在 2025 年报告中的结论：</p>
+<ul>
+<li><strong>AI 是一个放大器（amplifier）</strong>：在有凝聚力的组织里放大效率，在碎片化的组织里放大弱点；</li>
+<li>AI 采用率提升与<strong>软件交付吞吐</strong>正相关，但「确保软件按预期工作」仍是挑战——报告提到吞吐提升的同时，稳定性是下降的；</li>
+<li>30% 的人低信任或不信任 AI，报告建议保持「信任但验证」；</li>
+<li>在线上解读会上，主持人还提了一个值得贴在墙上的指标问题：<strong>「推了多少代码」对「有多少代码被人真正理解」</strong>（the amount of code that's getting pushed versus the amount of code that people understand）。</li>
+</ul>
+<h3 id="37">3.7 组织做法的四条共同结构</h3>
+<p>把 Chromium、Go、面试改革和 DORA 放在一起看，组织层面的做法有共同骨架：</p>
+<ol>
+<li><strong>把「理解」写成准入门槛</strong>：政策、贡献规则、面试都考它；</li>
+<li><strong>让署名与责任绑定到人</strong>：AI 不得署名；账号对未理解的代码负责；</li>
+<li><strong>把验证变成产出的一部分</strong>：证据（测试、截图、日志）比「看着完成」优先；</li>
+<li><strong>保护评审者的时间</strong>：对等投入、小 PR、明确分工，防止把人类评审变成 AI 产出的无限垃圾桶。</li>
+</ol>
+<hr />
+<h2 id="_5">第四章 个人方法论：六条原则</h2>
+<p>组织能划线，但每天和 AI 对话的是个人。分析 Addy Osmani 的十篇文章与两次访谈、Kent Beck 的演讲、以及 Anthropic 与 Claude Code 团队公开的经验，可以归纳出六条彼此支撑的原则。</p>
+<h3 id="41">4.1 原则一：先预测，再看答案</h3>
+<p><strong>做法</strong>：在让 AI 回答任何非平凡问题前，先写下（哪怕只在心里）2–3 句预期——答案该是什么形状、bug 可能在哪个模块、正确做法大概是什么。</p>
+<p><strong>为什么</strong>：如果答案和你的预期一致，你被校准了；不一致，你获得一个真实的判断机会——是我错了，还是它错了？认知投降恰恰跳过这一步：没有独立观点，就没有可以对比的东西。</p>
+<p><strong>延伸</strong>：学新东西时，<strong>先要解释再要代码</strong>。Anthropic 的研究显示，用 AI 提问概念的人测验 ≥65 分，直接用生成代码的人 &lt;40 分。</p>
+<h3 id="42-ai-pr">4.2 原则二：把 AI 输出当同事的 PR 读</h3>
+<p><strong>做法</strong>：假装这是一位初级工程师提交的 PR，问自己：我会因为「测试都过了」就合并吗？随机挑几行问「这行为什么这样写」；如果说不出来，就不该批准。</p>
+<p><strong>为什么</strong>：Addy 的原话是「『看着都对』不是评审」。审稿和写作是不同的技能，而且有一个临界点，过了就变成盖章。</p>
+<p><strong>加一句提醒</strong>：让 AI <strong>列出它做过的决定和假设</strong>（默认值、范围外判断、需求冲突时它选了哪边），再自己抽查。这些决定在摘要里通常看不到。</p>
+<h3 id="43">4.3 原则三：追问、反驳、自测</h3>
+<p>三个便宜的动作：</p>
+<ol>
+<li><strong>让模型反驳自己</strong>：它对任何结论都能再给一段同样自信的反面论证；如果你无法判断哪边对，说明这里正是你快要投降的地方。</li>
+<li><strong>让 AI 出题考你</strong>：让他为这次改动写 5 道题（为什么这样写、边界条件、故障场景、怎么验证），规则是「全对才合并」。</li>
+<li><strong>在陌生领域要「盲点扫描」</strong>：先告诉 AI 你知道什么，让它指出你「不知道你不知道」的部分。</li>
+</ol>
+<h3 id="44">4.4 原则四：用证据收尾</h3>
+<p><strong>做法</strong>：每个任务以可验证的证据结束：测试通过、截图、日志、trace、评审签字。<strong>「看起来做完了」是最容易投降的出口，「这是它工作的证据」是最难的。</strong></p>
+<p>反过来也要警惕<strong>验证投降</strong>：agent 很容易生成一堆测试，绿色看得见，但它可能和功能犯了同一个错误。所以：</p>
+<blockquote>
+<p>当一个检查变绿时，先问它证明了什么，再问它<strong>没有</strong>证明什么。</p>
+</blockquote>
+<p>Claude Code 团队的经验被总结成一句话：<strong>如果你说不出这些检查会漏掉什么，就要求一次真正的 review，而不是快速通过。</strong></p>
+<h3 id="45">4.5 原则五：小单位——审的单位就是理解的单位</h3>
+<p><strong>做法</strong>：控制 PR 大小（Google 的规范约 100 行），把「一次交付」拆成你能真正读完的块。Addy 写道：<strong>理解的单位，就是评审的单位；把它做小到你能真正理解。</strong></p>
+<p><strong>为什么</strong>：投降随规模增长。50 行的改动你能真正读；600 行你只能扫。一个 10 万行的 PR 不是「审得快一点」的问题，而是根本无法审。</p>
+<h3 id="46">4.6 原则六：刻意练习与手写校准</h3>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>每周留一次<strong>不带 AI 手写</strong>的时间（修一个 bug、写一个小功能）；</li>
+<li>定期把 AI 写过的代码<strong>从零复写</strong>一遍，对照找出自己说不出来的部分；</li>
+<li>累的时候<strong>不要让 agent 生成</strong>——「今天的第一个 PR 会认真读，第五个只会瞥一眼」，这个自我认知是工作的一部分。</li>
+</ul>
+<p><strong>Kent Beck 的说法</strong>（Prodacity 2026 演讲，32:06 / 32:26）：</p>
+<blockquote>
+<p>「放慢节奏，你才有机会形成理解。」
+「我做过的最好的软件，是我试图最大化学习、让软件作为副产物出来的那些。」</p>
+</blockquote>
+<p>他把这称为 augmented development（增强式开发）：仍然是人的过程，只是工具更强。</p>
+<h3 id="47">4.7 一个完整的工作循环</h3>
+<p>把六条原则串成一个可执行的循环：</p>
+<pre><code class="language-text">任务开始
+  ├─ ① 写下意图卡：目标 / 不做 / 约束 / 验收（自己写）
+  ├─ ② 写下假设：我认为答案是什么（3 句）
+  ├─ ③ 让 AI 先复述、提问、给方案（不写代码）
+  ├─ ④ 小步实现：一次一个文件/函数，每步给验证命令
+  ├─ ⑤ 读 diff：这行为什么 / 影响谁 / 异常路径
+  ├─ ⑥ 让 AI 列决策与假设，并出 5 道题考我
+  ├─ ⑦ 证据收尾：测试 + 截图/返回 + 未验证项清单
+  └─ ⑧ 记一句：今天学到什么（ship 与 learn 两个指标）
+</code></pre>
+<h3 id="48-anthropic-claude-code">4.8 Anthropic 与 Claude Code 团队的经验</h3>
+<ul>
+<li><strong>按需重建理解</strong>：不追求记住整个系统；需要时让 agent 讲清那一片，关键是知道自己哪里不懂。</li>
+<li><strong>给 agent 验证手段</strong>：测试、截图、端到端交互，让它自己迭代到证据成立。</li>
+<li><strong>评审要真</strong>：「如果你说不出检查会漏什么，就要求真正的 review，而不是快速通过。」</li>
+</ul>
+<hr />
+<h2 id="google-cloud-pr">第五章 七层审查法：Google Cloud 的大 PR 工作流</h2>
+<h3 id="50">5.0 前提：先问能不能小</h3>
+<p>Google Cloud 的 @ykdojo（Senior Developer Relations Engineer）在 2026 年 12 月 17 日发表《7 practical ways to review massive agent-generated PRs》，以自己团队一个 <strong>11000 行、24 个文件</strong>的真实 PR（开源工具 repo-walkthrough）为例，给出七层审查法。</p>
+<p>但他开篇先写了一句更重要的话：<strong>小 PR 仍然是最好的工程实践</strong>。在审一个大 PR 之前先确认它是否真的需要这么大——能不能拆成多个小 PR，能不能用更少的代码解决同一个问题。</p>
+<p>七层法用来<strong>应对</strong>无法避免的大 PR，不用来为大 PR 辩护。</p>
+<h3 id="51-ai">5.1 第一层：自动 AI 评审 + 严重度投票</h3>
+<p><strong>原做法</strong>：先让仓库里自动 AI 评审给每条意见打上风险/严重级别。量一大，单个评审噪声太多；更好的模式是<strong>并行跑多个 AI 评审，让它们对严重度投票</strong>，只有多个评审都同意的问题才在 PR 里标出来。</p>
+<p><strong>怎么做</strong>：拆成两个独立会话，各审一类，避免一个会话「什么都审、什么都挑」。例如一个只审「正确性 / 并发 / 事务」，另一个只审「安全 / 权限 / 边界」。两份结果取交集重点处理；只被一方提到的问题当提示。</p>
+<p><strong>提示词</strong>：</p>
+<pre><code class="language-text">只审查正确性与并发：事务边界、锁、幂等、空值、异常吞没、缓存一致性。忽略风格。
+输出表格：文件:行 | 问题 | 严重级别（高/中/低） | 触发条件 | 验证方式。
+</code></pre>
+<p><strong>注意</strong>：单一评审噪声大且偏爱风格意见；当它开始挑格式时，明确限定「只看正确性」。严重度投票的意义是让「真正危险」的问题浮出来，不是让你不看其他。</p>
+<h3 id="52-agent-diff">5.2 第二层：与 agent 交互式审 diff</h3>
+<p><strong>原做法</strong>：不要被动滚动 24 个文件，而是在编码 agent 里打开 PR <strong>边问边读</strong>；直接针对 diff 提针对性问题，答案不完整就追问。原文给出的示例问题：</p>
+<ul>
+<li>"Summarize how this PR changes the data flow across the modified modules."</li>
+<li>"Why is this state transition guaranteed to be true here?"</li>
+<li>"Can this function be simplified without changing behavior?"</li>
+</ul>
+<p>配合传统的左右对照 diff 使用：你可以直接跳到风险最高的模块，跳过样板代码。</p>
+<p><strong>怎么做</strong>：每个可疑文件只问三件事——<strong>数据从哪来到哪、这个状态为什么一定成立、能不能更简单地做同一件事</strong>。后两个问题最容易暴露「看起来对」的代码。</p>
+<p><strong>提示词</strong>：</p>
+<pre><code class="language-text">针对这个 diff 回答：
+1) 数据流变化（入口 → 处理 → 落库/返回，经过哪些模块）；
+2) 状态转换/事务边界为什么成立？哪些条件会破坏它（并发、重试、异常）？
+3) 哪些代码可以删除或简化而不改变行为？
+每条给出 文件:行。
+</code></pre>
+<p><strong>注意</strong>：AI 说「保证成立」不算保证——要它给出依据（唯一索引、锁、单线程假设、事务隔离级别）。没有依据的「保证」按风险处理。</p>
+<h3 id="53-testingmd">5.3 第三层：用 TESTING.md 审计测试覆盖</h3>
+<p><strong>原做法</strong>：读几十个生成的测试文件太慢。让 AI 生成一份 <strong>TESTING.md</strong>，汇总这个 PR 中每个测试套件跑了什么、验证了什么行为、怎么执行。<strong>先读这份摘要</strong>，检查缺失的边界情况、或者被 mock 掉的断言；发现可疑的测试场景，再打开对应的测试文件看实现。</p>
+<p><strong>怎么做</strong>：让 AI 输出测试清单表（测试名 | 验证行为 | 是否真实断言 | 覆盖边界），重点抽查三类：异常分支、空值/越权/并发、金额或精度。</p>
+<p><strong>提示词</strong>：</p>
+<pre><code class="language-text">生成 TESTING.md：
+1) 每个测试套件/用例验证什么行为、怎么执行；
+2) 是否 mock 了被测对象或关键依赖；
+3) 缺失的边界用例（空值、越权、并发、异常分支）。
+</code></pre>
+<p><strong>注意</strong>：测试可能和功能犯同一个错误——「测试通过」只证明它证明的那一条性质。绿色不等于正确。</p>
+<h3 id="54-repo-walkthrough">5.4 第四层：用 repo-walkthrough 看结构</h3>
+<p><strong>原做法</strong>：单元测试通过不代表架构干净。用开源的 repo-walkthrough 工具把仓库或 PR diff 变成可交互的图和视频走查；点节点看文件怎么连，或直接看生成的走查视频，快速拿到架构全貌。</p>
+<p><strong>怎么做</strong>：让 AI 输出<strong>模块依赖图</strong>和<strong>一次典型请求的时序图</strong>（Mermaid 即可），检查四类问题：</p>
+<ul>
+<li>跨层调用（Controller 直接调 Mapper、Service 依赖 Web 层）；</li>
+<li>循环依赖；</li>
+<li>业务逻辑塞进 Controller / 配置类；</li>
+<li>DTO、实体、领域对象混用。</li>
+</ul>
+<p><strong>提示词</strong>：</p>
+<pre><code class="language-text">根据这个 PR 输出 Mermaid：
+1) 模块依赖图（标出新增/修改的边）；
+2) 一次典型请求的时序图（经过哪些层、走了哪些分支）。
+然后指出架构上可疑的地方：越层、循环依赖、职责混用。每条附 文件:行。
+</code></pre>
+<p><strong>注意</strong>：图是 AI 画的，可能漏边。要求每条边带文件行号，抽查两条。</p>
+<h3 id="55-qa">5.5 第五层：多视口视觉 QA</h3>
+<p><strong>原做法</strong>：Web 应用的布局问题（按钮重叠、容器被截断、对比度不足）很少能从 diff 里看出来。手工在多种视口点击太慢容易被跳过。做法是同时跑手机/平板/笔记本三个视口，让子 agent 并行用<strong>截图和录屏</strong>检查，再由协调 agent 汇总、过滤误报，只上报真正可定位的 UI 缺陷。</p>
+<p><strong>怎么做</strong>：用 Playwright 在 375 / 768 / 1440 三个宽度截图，改前改后各一组，让 AI 对比；重点看布局错位、遮挡、溢出、空状态、超长文案。</p>
+<p><strong>提示词</strong>：</p>
+<pre><code class="language-text">对比这两组截图（375 / 768 / 1440 三个视口），只报告可复现的视觉缺陷：
+遮挡、溢出、错位、对比度不足、空状态缺失。每条说明位置与判断依据。
+</code></pre>
+<p><strong>注意</strong>：视觉判断误报多，修之前先在浏览器手动确认一次。</p>
+<h3 id="56">5.6 第六层：音频审查</h3>
+<p><strong>原做法</strong>：连续看几小时 diff，眼睛会疲劳、开始滑读。把长文本转成「带音频播放和勾选框」的网页，一段段听——对习惯音频的人，可能听出纯文本里漏掉的逻辑断口。</p>
+<p><strong>怎么做</strong>：把长 PR 摘要、方案文档转成语音，通勤时听一遍，记下「哪段听着别扭」再回来看文字。只做初筛。</p>
+<p><strong>注意</strong>：关键数字与代码必须回到文字核对，不能只听。</p>
+<h3 id="57-pass">5.7 第七层：最后的可靠性、简化、安全 pass</h3>
+<p><strong>原做法</strong>：架构、测试、UI 都过关后，做最后一轮：让 AI 简化过度设计的代码、删除死代码与未使用的 import、为数据密集的流程补充多类型测试。</p>
+<p><strong>怎么做</strong>：三张固定清单过一遍：</p>
+<table>
+<thead>
+<tr>
+<th>清单</th>
+<th>检查项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可靠性</td>
+<td>超时、重试、幂等、降级、限流、日志与追踪能否定位问题</td>
+</tr>
+<tr>
+<td>简化</td>
+<td>能否用一半代码实现？是否为了「以后可能用到」加抽象？死代码、未用配置、重复逻辑</td>
+</tr>
+<tr>
+<td>安全</td>
+<td>SQL 注入、越权（换一个用户 ID 还能查吗）、日志脱敏、密钥不进代码库与日志、上传文件校验</td>
+</tr>
+</tbody>
+</table>
+<p><strong>提示词</strong>：</p>
+<pre><code class="language-text">对这份 diff 做最后一遍，分三块输出：
+1) 可靠性风险（超时/重试/幂等/降级/可观测性）；
+2) 可简化的地方（过度设计、死代码、重复逻辑）；
+3) 安全（注入、越权、脱敏、密钥）。
+每条给 文件:行 与建议。
+</code></pre>
+<p><strong>注意</strong>：七层法不该成为「不拆 PR 的理由」。先拆，再用它。</p>
+<h3 id="58">5.8 一页流程</h3>
+<pre><code class="language-text">PR 到手
+  ├─ 0. 能不能拆？&gt;400 行或 &gt;10 文件 → 先要求拆
+  ├─ 1. 自动评审 + 第二意见投票（只看交集的高危）
+  ├─ 2. 交互式追问：数据流 / 为什么保证 / 能否简化
+  ├─ 3. TESTING.md 审测试（缺边界、假断言、mock 掉被测对象）
+  ├─ 4. 结构图（越层、循环依赖）
+  ├─ 5. 视觉 QA（页面三视口截图对比）
+  ├─ 6. 音频初筛（可选）
+  ├─ 7. 可靠性 / 简化 / 安全 三张清单
+  └─ 证据：测试输出 + 截图/接口返回 + 列出「没验证的部分」
+</code></pre>
+<hr />
+<h2 id="_6">第六章 放进日常工作：七个场景</h2>
+<p>这一章把前面所有原则变成可执行步骤与提示词。方括号 <code>&lt;...&gt;</code> 为需要替换的内容。</p>
+<h3 id="61-spring-boot-vue">6.1 新需求开发（Spring Boot 接口 + Vue 页面）</h3>
+<ol>
+<li><strong>自己写意图卡（5 行，不用 AI）</strong>：目标 / 不做什么 / 约束（版本、内网、不能引外网依赖）/ 验收标准 / 影响范围。</li>
+<li><strong>让 AI 复述并提问，不写代码</strong>；</li>
+<li><strong>让 AI 给方案与影响面</strong>（改哪些文件、接口契约、数据流、风险、回滚）；</li>
+<li><strong>小步实现</strong>：一次一个文件或一个函数，每步给验证命令；</li>
+<li><strong>读 diff 三问</strong>：这行为什么存在、和旧逻辑差在哪、异常路径走了哪；</li>
+<li><strong>拿证据收尾</strong>：单测 / curl / 截图。</li>
+</ol>
+<pre><code class="language-text">先不要写代码。用 5 条以内复述你理解的需求；列出 3 个你必须先向我确认的问题；
+列出你计划修改的文件和原因。等我确认后再动手。
+</code></pre>
+<pre><code class="language-text">针对这个需求给出 2 个方案：分别写清改动文件、接口/契约变化、数据流、风险点、回滚方式。
+推荐一个并说明理由。不要写实现代码。
+</code></pre>
+<pre><code class="language-text">逐条解释这个 diff：1) 每处改动的意图；2) 对现有调用方的影响；
+3) 可能出错的边界条件（空值、并发、事务、权限）；4) 你做了哪些没写进描述的假设。
+</code></pre>
+<h3 id="62">6.2 接手存量代码 / 读懂一个模块</h3>
+<ol>
+<li>先自己猜 10 分钟：入口、调用链、数据流向；</li>
+<li>让 AI 出<strong>带证据的地图</strong>（每条要 文件:行号，无法确认标 UNKNOWN）；</li>
+<li>抽查至少 3 处源码核对；</li>
+<li>做一个小改动验证理解；</li>
+<li>合上文档，写 200 字模块说明。</li>
+</ol>
+<pre><code class="language-text">只基于仓库内容回答，不要猜测。输出 &lt;模块名&gt; 的：
+入口类/方法、外部依赖、配置项、数据流、异常与失败路径。
+每条附 文件:行号；无法确认的写 UNKNOWN。
+</code></pre>
+<pre><code class="language-text">我要改 &lt;需求&gt;。列出所有受影响的调用点、配置和测试，按风险从高到低排序，
+并说明每一处为什么受影响。
+</code></pre>
+<h3 id="63-debug">6.3 Debug（异常 / 日志）</h3>
+<ol>
+<li>先写假设（我怀疑根因是……）；</li>
+<li>让 AI 只做<strong>假设排序 + 验证方法</strong>，先别给补丁；</li>
+<li>用日志/断点/复现验证；</li>
+<li>写一句话根因，再修；</li>
+<li>补能复现原 bug 的测试，记下「症状→根因→证据→修复」。</li>
+</ol>
+<pre><code class="language-text">不要给修复。基于下面的异常栈和相关代码，列出最可能的 3 个根因假设（按可能性排序），
+每个假设给出验证方法：看哪行日志、加什么断言、怎么复现。
+</code></pre>
+<pre><code class="language-text">给出最小修复 diff，并说明它解决的是根因而不是症状；
+再补一条能复现该 bug 的测试（先写测试再修）。
+</code></pre>
+<h3 id="64-ai-pr">6.4 审查 AI 生成的大 PR</h3>
+<p>步骤见第五章。额外再给两条提示词：</p>
+<pre><code class="language-text">假设这个 PR 上线后会出故障：最可能的 3 种故障场景是什么？各自怎么监控或测试？
+</code></pre>
+<pre><code class="language-text">检查这些测试是否真的验证了行为：列出被 mock、被跳过、断言过弱的测试，并说明为什么。
+</code></pre>
+<h3 id="65-docker-compose-k8s-yaml-nginx">6.5 写配置与部署文件（Docker Compose / K8s YAML / Nginx）</h3>
+<p>配置类错误代价高且难回滚，尤其在内网、无 kubectl、走 KubeSphere 导入的环境里。</p>
+<ol>
+<li><strong>先列事实表</strong>：版本、端口、卷路径、网络、镜像仓库地址、证书、资源限制、内网约束；</li>
+<li><strong>让 AI 输出差异表与假设</strong>，不要直接重写整份文件；</li>
+<li><strong>逐项核对</strong>：端口冲突、卷路径、环境变量、健康检查、启动顺序、重启策略、镜像 tag（不用 latest）、时区、内存上限；</li>
+<li><strong>按内网约束检查</strong>：镜像来自内网仓库；不拉外网；YAML 可直接导入 KubeSphere；</li>
+<li><strong>校验</strong>：<code>docker compose config</code>、YAML lint / dry-run（如有）、<code>nginx -t</code>；</li>
+<li><strong>写回滚步骤</strong>再上线。</li>
+</ol>
+<pre><code class="language-text">根据下面的实际环境（Docker 版本、端口占用、镜像仓库地址），审核这份 docker-compose.yml：
+逐项列出端口、卷、网络、依赖顺序、健康检查、资源限制的风险。
+不要重写整份文件，只给 diff 和原因。
+</code></pre>
+<pre><code class="language-text">把这套 docker-compose 转成 KubeSphere 可导入的 K8s YAML（Deployment/Service/ConfigMap/PVC/Ingress），
+镜像地址统一改为 &lt;harbor 地址&gt;。列出所有与集群相关的假设（StorageClass、Ingress、镜像拉取密钥等）。
+</code></pre>
+<h3 id="66-rust-gpui-agentscope">6.6 学新栈（Rust / gpui / AgentScope 等）</h3>
+<ol>
+<li>自己读官方文档 15 分钟，写下 3 个问题；</li>
+<li>让 AI 先讲概念地图（不写代码），再给最小可运行例子；</li>
+<li><strong>自己敲一遍</strong>，故意改坏一处看报错；</li>
+<li>让 AI 出 5 题测验（含 1 道调试题）；</li>
+<li>写一个 30 行以内小 demo 当作业。</li>
+</ol>
+<pre><code class="language-text">我在学 &lt;技术&gt;（我的背景是 Java/Vue 后端全栈）。先用 6 条讲清：它解决什么问题、
+核心概念之间的关系、和 Java 里哪些东西类似/不同。不要给代码。
+</code></pre>
+<pre><code class="language-text">给一个 20 行以内可运行的最小例子并逐行解释。
+然后给我 3 个「改一下再跑」的变体问题（不要给答案）。
+</code></pre>
+<h3 id="67">6.7 写文档 / 教程 / 精读</h3>
+<ol>
+<li><strong>自己先写提纲和观点</strong>（AI 只整理，不立意）；</li>
+<li>数字和事实回一手来源，让 AI 配链接后自己点开核对；</li>
+<li>引用短原文，标注出处与口径；</li>
+<li>合上文档，自述核心观点 3 条；</li>
+<li>明写「未验证 / 边界」。</li>
+</ol>
+<pre><code class="language-text">帮我检查这份草稿：哪些结论没有来源？哪些数字没有口径？
+哪些地方把推测写成了事实？逐条列出并给修改建议，不要重写全文。
+</code></pre>
+<pre><code class="language-text">把下面链接内容整理为事实表：事实 | 数字 | 口径 | 原文短句 | 链接。
+无法确认的标 UNKNOWN，不要补全。
+</code></pre>
+<hr />
+<h2 id="_7">第七章 团队与制度：让理解力成为组织能力</h2>
+<h3 id="71">7.1 写进规则文件</h3>
+<p>如果你想在自己的项目里复刻 Google 的规则，从一份 <code>AGENTS.md</code> / <code>CLAUDE.md</code> 规则片段开始：</p>
+<pre><code class="language-text"># 理解力与交付规则
+
+1. 提交前必须给出：手写一句话摘要 + 影响面 + 验证证据 + 未验证项。
+2. 不允许生成的代码包含我无法解释的部分；无法解释就拆分、重写或删除。
+3. 改动前先给方案（含替代方案与风险），我确认后再写代码。
+4. 每次交付末尾附 5 道理解题（含 1 道边界、1 道故障场景），我全对才算完成。
+5. 测试必须先能复现问题（红），再修复（绿）；不允许 mock 掉被测对象。
+6. 超过 400 行或 10 个文件的变更，先拆分为多个小 PR。
+7. 大改动必须更新文档：改了什么、为什么、怎么回滚。
+</code></pre>
+<h3 id="72">7.2 评审清单</h3>
+<p>评审时按重要性排序检查：</p>
+<ol>
+<li><strong>设计</strong>：这个改动该不该存在？是否放进正确的模块？</li>
+<li><strong>正确性</strong>：边界、空值、并发、事务、幂等；</li>
+<li><strong>测试</strong>：测试是否真的验证了行为，而不是与实现犯同样的错误；</li>
+<li><strong>安全</strong>：注入、越权、日志脱敏、密钥；</li>
+<li><strong>可读性</strong>：下一个人能否不用问作者就改得动；</li>
+<li><strong>证据</strong>：作者是否说明了「没验证什么」。</li>
+</ol>
+<h3 id="73-ship-learn">7.3 两个指标：ship 与 learn</h3>
+<p>Addy 的建议：每天结束时问自己——<strong>今天学到了什么，还是只关了 issue？</strong></p>
+<p>对团队同样适用：只考核「交付量/合并速度」，就会鼓励认知投降；把「理解」的信号（解释、评审质量、文档、答辩）纳入评价，行为才会变。</p>
+<h3 id="74">7.4 反合理化表</h3>
+<p>把常见的「跳过步骤的借口」与反驳预先写下来（Addy 的 Agent Skills 里就有这个设计）：</p>
+<table>
+<thead>
+<tr>
+<th>借口</th>
+<th>反驳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>这个太简单，不需要写预期</td>
+<td>简单的改动也会有一个预期结果，写下来只要 30 秒</td>
+</tr>
+<tr>
+<td>测试都绿了，不用读 diff</td>
+<td>测试只证明它测的那条性质</td>
+</tr>
+<tr>
+<td>以后再补理解</td>
+<td>下一次改这块的成本更高，而且路径依赖</td>
+</tr>
+<tr>
+<td>这是 AI 写的，不是我写的</td>
+<td>署名的是你；评审问的是你</td>
+</tr>
+<tr>
+<td>PR 太大没时间读</td>
+<td>那就先要求拆分，这是第一步而不是最后一步</td>
+</tr>
+<tr>
+<td>我很累，快速通过吧</td>
+<td>疲劳时正是投降高发区；宁可明天再合并</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_8">第八章 边界与争论</h2>
+<h3 id="81">8.1 不需要维护全量模型</h3>
+<p>Addy 和 Claude Code 团队都承认：没人能记住整个大型代码库。目标是<strong>按需重建理解</strong>——知道自己哪里不懂，需要时能让人（或 agent）讲清那一片。所以「理解力债」可管理，但前提是<strong>知道债在哪里</strong>。</p>
+<h3 id="82">8.2 哪些可以全权委托</h3>
+<p>Addy 的界线：<strong>低风险、一次性、错了也不贵的事，可以完全交给 AI</strong>——样板代码、一次性脚本、拼写、格式、备选调研。他说自己选酒店就把评价分析全交出去了；但不会对「投什么、影响哪些用户、能不能上线」这样做。</p>
+<h3 id="83-ai">8.3 不是反 AI，是姿态</h3>
+<p>所有受访者都强调：同一批工具，可以是「思考的工具」，也可以是「替代思考的工具」。差别在于你有没有<strong>先形成独立观点</strong>。Addy 写：「工具的姿势才是关键。」</p>
+<h3 id="84">8.4 工具侧的可能性</h3>
+<ul>
+<li>Anthropic 的 Learning Mode：用苏格拉底式提问，先问你、让你自己写；OpenAI 与 Google 也有类似功能。Addy 的观察是：几乎没人拿它做真实工作，都把它当作「给学生用的」——但这正是需要纠正的地方。</li>
+<li>检查清单、反合理化表、验证命令、小 PR 规范、代码理解面试——这些「摩擦」不是落后，而是让判断保持在回路里的手段。</li>
+</ul>
+<h3 id="85">8.5 最后一个问题</h3>
+<p>如果代码在交付，而你对系统的理解在缩小，你就是在用认知债买单；如果代码在交付，理解也在增长，你就还是在做本职工作——只是更快。</p>
+<p>工具在两种情况下是同一套，姿态是唯一不同的部分。</p>
+<hr />
+<h2 id="a">附录 A 提示词速查</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>提示词一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需求复述</td>
+<td>「先不要写代码。复述需求 5 条，问我 3 个必须确认的问题，列改动文件。」</td>
+</tr>
+<tr>
+<td>方案对比</td>
+<td>「给 2 个方案：改动、契约、风险、回滚，推荐一个。」</td>
+</tr>
+<tr>
+<td>小步实现</td>
+<td>「只改 <code>&lt;文件&gt;</code>，输出 diff 说明、影响调用方、验证命令。」</td>
+</tr>
+<tr>
+<td>读 diff</td>
+<td>「逐条解释：意图、影响、边界、你的假设。」</td>
+</tr>
+<tr>
+<td>读模块</td>
+<td>「只基于仓库回答，每条带 文件:行，无法确认写 UNKNOWN。」</td>
+</tr>
+<tr>
+<td>Debug</td>
+<td>「不要给修复；列 3 个根因假设和验证方法。」</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>「你是第二评审者，只找正确性/并发/事务/权限，给行号和严重级别。」</td>
+</tr>
+<tr>
+<td>测试审计</td>
+<td>「列出被 mock、被跳过、断言过弱的测试及原因。」</td>
+</tr>
+<tr>
+<td>配置</td>
+<td>「逐项审核端口、卷、依赖顺序、健康检查；只给 diff。」</td>
+</tr>
+<tr>
+<td>学习</td>
+<td>「先讲概念地图不要代码；再给 20 行最小例子并逐行解释。」</td>
+</tr>
+<tr>
+<td>自我测验</td>
+<td>「出 5 道题：为什么这样写×2、边界、故障、验证；先不给答案。」</td>
+</tr>
+<tr>
+<td>检查文档</td>
+<td>「哪些结论没来源、哪个数字没口径、哪里把推测写成事实？」</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="b">附录 B 研究数据与口径</h2>
+<table>
+<thead>
+<tr>
+<th>研究</th>
+<th>样本/方法</th>
+<th>结论</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic 编码技能养成（2026-01-29，arXiv:2601.20245）</td>
+<td>RCT，52 名主要为初级工程师，学新库 Trio</td>
+<td>AI 组 50% vs 手写组 67%；调试分差最大</td>
+<td>样本小；速度差异不显著；互动模式细分属定性，作者声明不建立因果</td>
+</tr>
+<tr>
+<td>Microsoft Research + CMU（CHI 2025）</td>
+<td>调查 319 名知识工作者，936 个用例</td>
+<td>越信任 AI 批判性思考越少；越自信思考越多；思考转向验证/整合/监督</td>
+<td>自报调查，不是绩效测量</td>
+</tr>
+<tr>
+<td>DORA 2025（Google Cloud）</td>
+<td>近 5000 名从业者</td>
+<td>90% 使用；30% 低/不信任；&gt;80% 称提效；59% 称质量改善；吞吐升、稳定性承压</td>
+<td>自报调查；相关性非因果</td>
+</tr>
+<tr>
+<td>Shaw &amp; Nave（Wharton，SSRN 6097646）</td>
+<td>3 实验，1372 人</td>
+<td>AI 答错时 73% 接受；信心上升</td>
+<td>非软件工程场景</td>
+</tr>
+<tr>
+<td>MIT《Your Brain on ChatGPT》（arXiv 2506.08872）</td>
+<td>写作实验 + 脑电</td>
+<td>AI 辅助组脑电连接更弱、记忆更差；83% 无法复述刚写句子</td>
+<td>写作任务，迁移到编码需谨慎</td>
+</tr>
+<tr>
+<td>Google 75% 新代码 AI 生成（Business Insider 2026-04-22）</td>
+<td>公司公开表述</td>
+<td>2024-10 约 25% → 2025 秋 50% → 2026-04 75%</td>
+<td>公司自述</td>
+</tr>
+<tr>
+<td>Go 团队（2026-12-14 官方博客）</td>
+<td>项目统计</td>
+<td>CL 翻倍多；随手贡献三倍；合入率 30%</td>
+<td>项目自述统计</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="c">附录 C 来源与延伸阅读</h2>
+<p><strong>组织与政策</strong>
+- Chromium AI Coding Policy — https://chromium.googlesource.com/chromium/src/+/main/agents/ai_policy.md
+- Chromium Accountability of Authors and Reviewers in the Age of Agents — https://chromium.googlesource.com/chromium/src/+/main/docs/accountability.md
+- Go Contributions in the LLM Era（2026-12-14）— https://go.dev/blog/llm-era
+- Google Cloud / DORA 2025 — https://blog.google/innovation-and-ai/technology/developers-tools/dora-report-2025
+- Business Insider：Google 75% 新代码 AI 生成（2026-04-22）— https://www.businessinsider.com/google-ai-generated-code-75-gemini-agents-software-2026-4
+- Business Insider：Google 面试改革（2026-10-20）— https://www.businessinsider.com/google-interview-process-ai-gemini-coding-comprehension-software-engineer-2026-10
+- Placed：Google 的 code comprehension round — https://placed.dev/guides/google-code-comprehension-round</p>
+<p><strong>个人方法与经验</strong>
+- Addy Osmani：Cognitive Surrender — https://x.com/addyosmani/article/2052124873208799378
+- Addy Osmani：Don't Outsource the Learning — https://x.com/addyosmani/article/2056078124346228860
+- Addy Osmani：Critical thinking when agents do the work — https://x.com/addyosmani/article/2117512471930167377
+- Addy Osmani：Own the Outer Loop — https://x.com/addyosmani/article/2074927530482835916
+- Addy Osmani：Your coding agents made you a manager — https://x.com/addyosmani/article/2119332146485891501
+- Addy Osmani：Comprehension Debt — https://addyosmani.com/blog/comprehension-debt/
+- Addy Osmani：Agentic Skill Decay — https://addyosmani.com/blog/agentic-skill-decay/
+- Google Cloud Tech：7 practical ways to review massive agent-generated PRs — https://x.com/GoogleCloudTech/article/2133604470655180843
+- 视频：Addy Osmani《The AI-Native Software Engineer》— https://www.youtube.com/watch?v=FoXHScf1mjA
+- 视频：The Pragmatic Engineer 访谈 Addy Osmani — https://www.youtube.com/watch?v=2fyPnxKu8ZM
+- 视频：Kent Beck《Software Engineering in the Age of AI》— https://www.youtube.com/watch?v=F8fBgDCf2Y4
+- 视频：DORA 2025 解读会（Google + Thoughtworks）— https://www.youtube.com/watch?v=4piZEfozUmA</p>
+<p><strong>研究</strong>
+- Anthropic：How AI assistance impacts the formation of coding skills — https://www.anthropic.com/research/AI-assistance-coding-skills
+- Microsoft Research：The Impact of Generative AI on Critical Thinking（CHI 2025）— https://www.microsoft.com/en-us/research/blog/the-future-of-ai-in-knowledge-work-tools-for-thought-at-chi-2025/</p>
+<hr />
+<p><em>完。</em></p></article>
+  <footer>liulzz · GitHub Pages</footer>
+</main>
+<script>
+(function(){
+  // copy buttons
+  document.querySelectorAll('article pre').forEach(function(pre){
+    var b=document.createElement('button'); b.className='copy'; b.textContent='复制';
+    b.addEventListener('click',function(){
+      var t=pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      navigator.clipboard.writeText(t).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制'},1200)});
+    });
+    pre.appendChild(b);
+  });
+  // toc active + progress
+  var links=Array.prototype.slice.call(document.querySelectorAll('#sidebar .toc a'));
+  var heads=links.map(function(a){return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))}).filter(Boolean);
+  var progress=document.querySelector('#progress > i');
+  function onScroll(){
+    var y=window.scrollY+120, cur=null;
+    heads.forEach(function(h){ if(h.offsetTop<=y) cur=h; });
+    links.forEach(function(a){a.classList.toggle('active', cur && decodeURIComponent(a.getAttribute('href').slice(1))===cur.id)});
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    progress.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  var btn=document.getElementById('menu-btn'), sb=document.getElementById('sidebar');
+  btn.addEventListener('click',function(){sb.classList.toggle('open')});
+  document.querySelectorAll('#sidebar a').forEach(function(a){a.addEventListener('click',function(){sb.classList.remove('open')})});
+})();
+</script>
+</body>
+</html>

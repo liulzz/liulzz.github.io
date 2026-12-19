@@ -8,6 +8,7 @@ INDEX_PATH = ROOT / "index.html"
 
 CATEGORY_ORDER = [
     "📖 速查手册",
+    "🧠 AI 编程方法",
     "🤖 AgentScope 智能体框架",
     "🤖 Claude Code",
     "🔌 MCP 模型上下文协议",
@@ -16,6 +17,7 @@ CATEGORY_ORDER = [
 ]
 
 DEFAULT_META = {
+    "ai-coding-comprehension": {"ico": "🧠", "name": "AI 编程时代的代码理解力", "desc": "从 Google 的组织规则到一线工程师的个人方法 · 电子书"},
     "wsl-cheatsheet": {"ico": "🐧", "name": "WSL 命令大全", "desc": "WSL — The Complete Command Atlas"},
     "log-cheatsheet": {"ico": "📜", "name": "Linux 查日志工具箱", "desc": "Linux 查日志 — The Complete Log Toolkit"},
     "kubectl-cheatsheet": {"ico": "☸️", "name": "kubectl 命令大全", "desc": "kubectl — The Complete Command Atlas"},
@@ -35,6 +37,7 @@ DEFAULT_META = {
 }
 
 CATEGORY_MAP = {
+    "🧠 AI 编程方法": {"ai-coding-comprehension"},
     "📖 速查手册": {"wsl-cheatsheet", "log-cheatsheet", "kubectl-cheatsheet", "java-vscode-cheatsheet", "auth-token-storage"},
     "🤖 AgentScope 智能体框架": {"agentscope-tutorial", "agentscope-tutorial-ds", "agentscope-tutorial-glm", "agentscope-harness", "agentscope-2-tutorial"},
     "🤖 Claude Code": {"claude-code-cli"},
@@ -45,6 +48,8 @@ CATEGORY_MAP = {
 
 
 def detect_category(repo: str) -> str:
+    if repo in CATEGORY_MAP["🧠 AI 编程方法"]:
+        return "🧠 AI 编程方法"
     if repo in CATEGORY_MAP["📖 速查手册"]:
         return "📖 速查手册"
     if repo in CATEGORY_MAP["🤖 AgentScope 智能体框架"]:
