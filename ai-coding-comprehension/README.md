@@ -1,33 +1,30 @@
 # AI 编程时代的代码理解力
 
-> 从 Google 的组织规则到一线工程师的个人方法
+[在线阅读](https://liulzz.github.io/ai-coding-comprehension/)
 
-一本关于「怎么在用 AI 写代码的同时，仍然真正懂自己的系统」的电子书。
-
-## 在线阅读
-
-https://liulzz.github.io/ai-coding-comprehension/
+AI 写的代码能跑，测试也过了。可如果第二次写入失败，第一次会不会回滚？这本书从一次代码评审谈起，介绍怎样查清行为、验证判断，并向接手代码的人说明设计取舍。
 
 ## 目录
 
-1. 速度与理解之间的裂缝
-2. 概念框架：卸载、投降与理解力债
-3. 组织怎么做：把「必须理解」写成规则（Chromium、Go 团队、Google 面试改革、DORA）
-4. 个人方法论：六条原则（Addy Osmani、Kent Beck、Anthropic / Claude Code 团队）
-5. 七层审查法：Google Cloud 的大 PR 工作流
-6. 放进日常工作：七个场景（含提示词）
-7. 团队与制度：让理解力成为组织能力
-8. 边界与争论
-- 附录 A 提示词速查
-- 附录 B 研究数据与口径
-- 附录 C 来源与延伸阅读
+- [前言](https://liulzz.github.io/ai-coding-comprehension/#_1)
+- [第一章 代码能跑了，我能解释它吗？](https://liulzz.github.io/ai-coding-comprehension/#_2)
+- [第二章 哪些事可以交给 AI，哪些判断得自己做？](https://liulzz.github.io/ai-coding-comprehension/#_3)
+- [第三章 谁来解释和维护 AI 写的代码？](https://liulzz.github.io/ai-coding-comprehension/#_4)
+- [第四章 从提问到合并，工程师可以自己做的六件事](https://liulzz.github.io/ai-coding-comprehension/#_5)
+- [第五章 一份上万行的 PR，怎么审？](https://liulzz.github.io/ai-coding-comprehension/#google-cloud-pr)
+- [第六章 开发、排错和学习时，怎样请 AI 帮忙？](https://liulzz.github.io/ai-coding-comprehension/#_6)
+- [第七章 团队怎样判断一份改动可以合并？](https://liulzz.github.io/ai-coding-comprehension/#_7)
+- [第八章 到底要懂多少，才能放心交给 AI？](https://liulzz.github.io/ai-coding-comprehension/#_8)
+- [附录 A 可以直接使用的提问](https://liulzz.github.io/ai-coding-comprehension/#a)
+- [附录 B 每个数字是怎么得来的？](https://liulzz.github.io/ai-coding-comprehension/#b)
+- [附录 C 来源与延伸阅读](https://liulzz.github.io/ai-coding-comprehension/#c)
 
-## 文件
+## 离线阅读和更新
 
-- `index.html` — 电子书本体（单文件，内联样式与脚本，可直接双击打开）
-- `book.md` — Markdown 源文
-- `build_book.py` — 构建脚本（Markdown → 单页 HTML）
+下载 `index.html` 后，用浏览器直接打开。正文、目录、样式和脚本都在同一个文件里，查看外部参考资料时才需要联网。
+
+修改正文请编辑 `book.md`。用安装了 Python 3 和 Python-Markdown 的环境，在本目录执行 `python build_book.py` 重新生成 `index.html`。提交时同时更新这两个文件。章节编号对应旧版链接的锚点，修改标题时请保留原编号。
 
 ## 来源
 
-Chromium AI Coding Policy、Go 团队《Go Contributions in the LLM Era》、Google Cloud × DORA 2025、Anthropic 技能养成研究、Microsoft Research CHI 2025、Addy Osmani 的 X 长文与博客、Kent Beck 演讲、Google Cloud Tech《7 practical ways to review massive agent-generated PRs》。
+Chromium AI Coding Policy、Go 团队《Go Contributions in the LLM Era》、Google Cloud × DORA 2025、Anthropic 技能养成研究、Microsoft Research CHI 2025、Addy Osmani 的 X 长文与博客、Kent Beck 演讲、Google Cloud Tech《7 practical ways to review massive agent-generated PRs》。 详细出处见[附录 C](https://liulzz.github.io/ai-coding-comprehension/#c)。
