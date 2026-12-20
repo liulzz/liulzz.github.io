@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSL 全栈开发者速查手册</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --accent4: #f0883e;
+    --accent5: #f778ba;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --cmd-bg: #0d1117;
+    --highlight: #1f6feb22;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1a1e2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 30px 20px 20px;
+    text-align: center;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .hero h1 {
+    font-size: 1.8em;
+    background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .hero .subtitle { color: var(--text-dim); font-size: 0.9em; }
+  .badge-row { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.72em; font-weight: 600;
+    border: 1px solid;
+  }
+  .badge.java { color: #f0883e; border-color: #f0883e44; background: #f0883e11; }
+  .badge.python { color: #3fb950; border-color: #3fb95044; background: #3fb95011; }
+  .badge.go { color: #58a6ff; border-color: #58a6ff44; background: #58a6ff11; }
+  .badge.ai { color: #d2a8ff; border-color: #d2a8ff44; background: #d2a8ff11; }
+  .badge.micro { color: #f778ba; border-color: #f778ba44; background: #f778ba11; }
+
+  /* Nav */
+  .nav {
+    display: flex; gap: 4px; padding: 8px 20px; overflow-x: auto;
+    border-bottom: 1px solid var(--border); background: var(--card);
+    position: sticky; top: 97px; z-index: 99; flex-wrap: wrap; justify-content: center;
+  }
+  .nav a {
+    color: var(--text-dim); text-decoration: none; padding: 4px 12px; border-radius: 6px;
+    font-size: 0.78em; white-space: nowrap; transition: all .2s;
+  }
+  .nav a:hover, .nav a.active { background: var(--highlight); color: var(--accent); }
+
+  /* Main */
+  .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  @media(max-width:500px){ .grid{grid-template-columns:1fr;} }
+
+  /* Card */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; transition: border-color .3s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h2 {
+    font-size: 1.05em; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2em; }
+  .card h3 {
+    font-size: 0.88em; color: var(--accent3); margin: 12px 0 6px; padding-left: 4px;
+    border-left: 3px solid var(--accent3);
+  }
+  .card h3.green { color: var(--accent2); border-color: var(--accent2); }
+  .card h3.orange { color: var(--accent4); border-color: var(--accent4); }
+  .card h3.pink { color: var(--accent5); border-color: var(--accent5); }
+  .card h3.blue { color: var(--accent); border-color: var(--accent); }
+
+  /* Code */
+  pre {
+    background: var(--cmd-bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; margin: 6px 0 10px; overflow-x: auto; font-size: 0.8em;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    line-height: 1.55; position: relative;
+  }
+  pre .cmt { color: #484f58; }
+  pre .cmd { color: var(--accent2); }
+  pre .flag { color: var(--accent4); }
+  pre .str { color: #a5d6ff; }
+  pre .path { color: #d2a8ff; }
+  pre .prompt { color: #6e7681; user-select: none; }
+  code { background: #1a1e28; padding: 1px 6px; border-radius: 4px; font-size: 0.88em; color: var(--accent); }
+
+  /* Copy button */
+  .copy-btn {
+    position: absolute; top: 6px; right: 6px; background: var(--border); border: none;
+    color: var(--text-dim); border-radius: 4px; padding: 2px 8px; font-size: 0.7em;
+    cursor: pointer; opacity: 0; transition: opacity .2s;
+  }
+  pre:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { background: var(--accent); color: #fff; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 0.82em; }
+  th, td { padding: 6px 10px; border: 1px solid var(--border); text-align: left; }
+  th { background: #1a1e28; color: var(--accent); font-weight: 600; }
+  tr:hover { background: var(--highlight); }
+
+  /* Tips */
+  .tip {
+    background: #1f6feb15; border-left: 3px solid var(--accent); padding: 8px 12px;
+    border-radius: 0 6px 6px 0; margin: 8px 0; font-size: 0.82em;
+  }
+  .tip.warn { background: #f0883e15; border-color: var(--accent4); }
+  .tip.success { background: #3fb95015; border-color: var(--accent2); }
+  .tip b { color: var(--accent); }
+  .tip.warn b { color: var(--accent4); }
+  .tip.success b { color: var(--accent2); }
+
+  /* Tag */
+  .tag {
+    display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.7em;
+    margin-left: 6px;
+  }
+  .tag.basic { background: #3fb95022; color: var(--accent2); }
+  .tag.mid { background: #58a6ff22; color: var(--accent); }
+  .tag.adv { background: #d2a8ff22; color: var(--accent3); }
+  .tag.pro { background: #f778ba22; color: var(--accent5); }
+
+  /* Section title */
+  .section-title {
+    font-size: 1.3em; margin: 30px 0 16px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 10px;
+  }
+  .section-title:first-of-type { margin-top: 10px; }
+  .section-title .num {
+    background: var(--accent); color: var(--bg); width: 28px; height: 28px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7em; font-weight: 700;
+  }
+
+  /* Collapse */
+  details { margin: 6px 0; }
+  details summary {
+    cursor: pointer; color: var(--accent); font-size: 0.85em;
+    padding: 4px 0; user-select: none;
+  }
+  details summary:hover { color: var(--accent3); }
+
+  ul, ol { padding-left: 20px; margin: 4px 0 8px; font-size: 0.85em; }
+  li { margin: 3px 0; }
+  li::marker { color: var(--accent); }
+  p { font-size: 0.85em; margin: 4px 0; }
+
+  .flow {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin: 8px 0; font-size: 0.82em;
+  }
+  .flow .step {
+    background: #1a1e28; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border);
+  }
+  .flow .arrow { color: var(--accent); font-weight: bold; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:600px){ .two-col{grid-template-columns:1fr;} }
+
+  /* footer */
+  footer {
+    text-align: center; padding: 20px; color: var(--text-dim); font-size: 0.75em;
+    border-top: 1px solid var(--border); margin-top: 30px;
+  }
+
+  .card.full { grid-column: 1 / -1; }
+  .highlight-box {
+    background: linear-gradient(135deg, #1f6feb15, #d2a8ff10);
+    border: 1px solid var(--accent);
+    border-radius: 8px; padding: 12px; margin: 8px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🐧 WSL 全栈开发者完全手册</h1>
+  <div class="subtitle">Windows Subsystem for Linux · 从入门到精通 · 2024/2025</div>
+  <div class="badge-row">
+    <span class="badge java">☕ Java</span>
+    <span class="badge python">🐍 Python</span>
+    <span class="badge go">🔷 Golang</span>
+    <span class="badge ai">🤖 AI/ML</span>
+    <span class="badge micro">🔌 微服务</span>
+  </div>
+</div>
+
+<div class="nav" id="topnav">
+  <a href="#s1">① 安装配置</a>
+  <a href="#s2">② 核心命令</a>
+  <a href="#s3">③ 多实例并行</a>
+  <a href="#s4">④ 文件互传</a>
+  <a href="#s5">⑤ 备份/克隆/重置</a>
+  <a href="#s6">⑥ 开发环境</a>
+  <a href="#s7">⑦ Docker & 微服务</a>
+  <a href="#s8">⑧ AI/GPU</a>
+  <a href="#s9">⑨ 高阶技巧</a>
+  <a href="#s10">⑩ 网络/代理</a>
+</div>
+
+<div class="container">
+
+<!-- ==================== S1 ==================== -->
+<div class="section-title" id="s1"><span class="num">1</span> 安装与基础配置 <span class="tag basic">基础</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">📦</span> 一键安装</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># PowerShell (管理员) — 全自动安装 WSL2 + Ubuntu</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install</span>
+
+<span class="cmt"># 指定发行版</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install</span> <span class="flag">-d</span> <span class="str">Ubuntu-24.04</span>
+
+<span class="cmt"># 查看可安装的发行版</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--list --online</span>
+
+<span class="cmt"># 更新 WSL 内核</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--update</span>
+
+<span class="cmt"># 确认版本</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--version</span></pre>
+  <div class="tip"><b>前提：</b>Win10 2004+/Win11，需开启「虚拟机平台」和「适用于 Linux 的 Windows 子系统」功能。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">⚙️</span> 全局配置 .wslconfig</h2>
+  <p>路径：<code>C:\Users\你的用户名\.wslconfig</code></p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 全局配置（对所有实例生效）</span>
+[wsl2]
+memory=8GB              <span class="cmt"># 最大内存</span>
+processors=4            <span class="cmt"># CPU 核心数</span>
+swap=4GB                <span class="cmt"># 交换空间</span>
+localhostForwarding=true<span class="cmt"># 本地端口转发</span>
+nestedVirtualization=true<span class="cmt"># 嵌套虚拟化</span>
+networkingMode=mirrored <span class="cmt"># 镜像网络模式(Win11)</span>
+dnsTunneling=true       <span class="cmt"># DNS 隧道</span>
+autoProxy=true          <span class="cmt"># 自动代理</span>
+sparseVhd=true          <span class="cmt"># 自动回收磁盘空间</span>
+guiApplications=true    <span class="cmt"># WSLg 图形界面</span>
+
+[experimental]
+autoMemoryReclaim=gradual<span class="cmt"># 自动回收内存</span>
+hostAddressLoopback=true</pre>
+  <div class="tip warn"><b>生效：</b>修改后需 <code>wsl --shutdown</code> 重启所有实例。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">📄</span> 实例内配置 wsl.conf</h2>
+  <p>路径：<code>/etc/wsl.conf</code>（每个实例独立）</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button>[boot]
+systemd=true            <span class="cmt"># 启用 systemd</span>
+command=""              <span class="cmt"># 启动时执行命令</span>
+
+[automount]
+enabled=true
+root=/mnt/              <span class="cmt"># Windows 盘挂载点</span>
+options="metadata,umask=22,fmask=11"
+
+[network]
+hostname=dev-box        <span class="cmt"># 自定义主机名</span>
+generateResolvConf=true
+
+[interop]
+enabled=true            <span class="cmt"># 允许调用 Windows 程序</span>
+appendWindowsPath=true  <span class="cmt"># 追加 Windows PATH</span>
+
+[user]
+default=yourname        <span class="cmt"># 默认登录用户</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔢</span> WSL1 vs WSL2 对比</h2>
+  <table>
+    <tr><th>特性</th><th>WSL1</th><th>WSL2 ✅</th></tr>
+    <tr><td>架构</td><td>系统调用翻译</td><td>真实 Linux 内核</td></tr>
+    <tr><td>系统调用兼容</td><td>~70%</td><td>100%</td></tr>
+    <tr><td>Docker</td><td>❌</td><td>✅ 原生支持</td></tr>
+    <tr><td>GPU/CUDA</td><td>❌</td><td>✅</td></tr>
+    <tr><td>systemd</td><td>❌</td><td>✅</td></tr>
+    <tr><td>文件性能(Linux侧)</td><td>慢</td><td>⚡ 极快</td></tr>
+    <tr><td>跨系统文件访问</td><td>快</td><td>较慢(9P协议)</td></tr>
+    <tr><td>内存占用</td><td>小</td><td>较大(可限制)</td></tr>
+  </table>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 设置默认 WSL 版本</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--set-default-version</span> <span class="str">2</span>
+
+<span class="cmt"># 转换已有实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--set-version</span> <span class="str">Ubuntu-24.04</span> <span class="str">2</span></pre>
+</div>
+
+</div>
+
+<!-- ==================== S2 ==================== -->
+<div class="section-title" id="s2"><span class="num">2</span> 核心命令速查 <span class="tag basic">基础</span></div>
+<div class="grid">
+
+<div class="card full">
+  <h2><span class="icon">⌨️</span> WSL 常用命令大全</h2>
+  <div class="two-col">
+    <div>
+      <h3 class="green">生命周期管理</h3>
+      <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 启动默认实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span>
+
+<span class="cmt"># 启动指定实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Ubuntu-24.04</span>
+
+<span class="cmt"># 以指定用户启动</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Ubuntu-24.04</span> <span class="flag">-u</span> <span class="str">root</span>
+
+<span class="cmt"># 在 WSL 中执行单条命令</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="str">ls -la /home</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Debian</span> <span class="str">cat /etc/os-release</span>
+
+<span class="cmt"># 关闭指定实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-t</span> <span class="str">Ubuntu-24.04</span>
+
+<span class="cmt"># 关闭所有实例 + WSL引擎</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--shutdown</span></pre>
+    </div>
+    <div>
+      <h3 class="blue">查询与管理</h3>
+      <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 列出所有已安装实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-l -v</span>
+<span class="cmt"># 输出: NAME          STATE    VERSION
+#       Ubuntu-24.04  Running  2
+#       Debian        Stopped  2</span>
+
+<span class="cmt"># 设置默认实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--set-default</span> <span class="str">Ubuntu-24.04</span>
+
+<span class="cmt"># 注销（删除）实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--unregister</span> <span class="str">Ubuntu-24.04</span>
+
+<span class="cmt"># 查看磁盘占用</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--system</span> <span class="str">df -h</span>
+
+<span class="cmt"># 挂载物理磁盘（Win11）</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--mount</span> <span class="str">\\.\PHYSICALDRIVE1</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--unmount</span> <span class="str">\\.\PHYSICALDRIVE1</span></pre>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== S3 ==================== -->
+<div class="section-title" id="s3"><span class="num">3</span> 多实例并行运行 <span class="tag mid">中级</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">🔀</span> 多实例并行：完全支持 ✅</h2>
+  <p>WSL2 支持同时运行多个不同发行版实例，每个实例拥有独立的文件系统、进程和网络栈。</p>
+
+  <h3 class="green">方案一：安装不同发行版</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install -d</span> <span class="str">Ubuntu-24.04</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install -d</span> <span class="str">Debian</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install -d</span> <span class="str">openSUSE-Leap-15.6</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install -d</span> <span class="str">kali-linux</span>
+
+<span class="cmt"># 同时启动（分别开不同终端标签页）</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Ubuntu-24.04</span>   <span class="cmt"># 终端1</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Debian</span>          <span class="cmt"># 终端2</span></pre>
+
+  <h3>方案二：导入同一发行版的多个副本</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 先导出模板</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--export</span> <span class="str">Ubuntu-24.04</span> <span class="path">D:\wsl\ubuntu-tpl.tar</span>
+
+<span class="cmt"># 导入为不同名称的实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Dev-Java</span>    <span class="path">D:\wsl\dev-java</span>    <span class="path">D:\wsl\ubuntu-tpl.tar</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Dev-Python</span>  <span class="path">D:\wsl\dev-python</span>  <span class="path">D:\wsl\ubuntu-tpl.tar</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Dev-Go</span>      <span class="path">D:\wsl\dev-go</span>      <span class="path">D:\wsl\ubuntu-tpl.tar</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">AI-Lab</span>      <span class="path">D:\wsl\ai-lab</span>      <span class="path">D:\wsl\ubuntu-tpl.tar</span>
+
+<span class="cmt"># 同时运行</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Dev-Java</span>  &amp;
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Dev-Python</span> &amp;
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Dev-Go</span> &amp;</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🎯</span> 多实例应用场景</h2>
+  <div class="highlight-box">
+    <table>
+      <tr><th>实例名</th><th>用途</th><th>隔离好处</th></tr>
+      <tr><td><code>Dev-Java</code></td><td>JDK 21 + Maven + Spring Boot</td><td>JDK版本独立</td></tr>
+      <tr><td><code>Dev-Python</code></td><td>Python 3.12 + Poetry + FastAPI</td><td>避免包冲突</td></tr>
+      <tr><td><code>Dev-Go</code></td><td>Go 1.22 + 微服务工具链</td><td>GOPATH 隔离</td></tr>
+      <tr><td><code>AI-Lab</code></td><td>CUDA + PyTorch + Jupyter</td><td>大型依赖独立</td></tr>
+      <tr><td><code>Docker-Host</code></td><td>专门跑 Docker 容器</td><td>容器不影响开发环境</td></tr>
+      <tr><td><code>K8s-Test</code></td><td>Minikube/Kind 集群测试</td><td>集群独立</td></tr>
+    </table>
+  </div>
+
+  <h3 class="orange">跨实例通信</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 实例之间通过 localhost / Windows IP 通信</span>
+<span class="cmt"># Dev-Java (端口8080) ↔ Dev-Python (端口8000)</span>
+<span class="cmt"># 镜像网络模式下直接用 localhost 互通</span>
+
+<span class="cmt"># 查看各实例 IP</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Dev-Java</span> <span class="str">hostname -I</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Dev-Python</span> <span class="str">hostname -I</span>
+
+<span class="cmt"># 跨实例文件访问</span>
+<span class="cmt"># 在 Dev-Java 中访问 Dev-Python 的文件：</span>
+<span class="prompt">$</span> ls <span class="path">/mnt/wsl/</span>        <span class="cmt"># 共享挂载点</span>
+<span class="cmt"># 或通过 Windows 路径中转</span>
+<span class="prompt">$</span> ls <span class="path">/mnt/c/shared/</span></pre>
+
+  <div class="tip"><b>资源提示：</b>每个实例共享 <code>.wslconfig</code> 中设定的总内存上限。建议 16GB+ 机器运行多实例。</div>
+</div>
+
+</div>
+
+<!-- ==================== S4 ==================== -->
+<div class="section-title" id="s4"><span class="num">4</span> 文件互传与共享 <span class="tag basic">基础</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">📁</span> Windows ↔ WSL 文件互通</h2>
+
+  <h3 class="green">从 WSL 访问 Windows 文件</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># Windows 磁盘自动挂载在 /mnt/ 下</span>
+<span class="prompt">$</span> ls <span class="path">/mnt/c/Users/YourName/Desktop/</span>
+<span class="prompt">$</span> cp <span class="path">/mnt/d/projects/app.jar</span> <span class="path">~/workspace/</span>
+<span class="prompt">$</span> code <span class="path">/mnt/c/projects/myapp</span>  <span class="cmt"># 用 VSCode 打开</span>
+
+<span class="cmt"># 打开 Windows 资源管理器到当前目录</span>
+<span class="prompt">$</span> explorer.exe .
+
+<span class="cmt"># 调用 Windows 程序</span>
+<span class="prompt">$</span> notepad.exe <span class="path">/mnt/c/temp/notes.txt</span>
+<span class="prompt">$</span> cmd.exe /c dir</pre>
+
+  <h3 class="blue">从 Windows 访问 WSL 文件</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 方法1: 资源管理器地址栏</span>
+<span class="str">\\wsl$\Ubuntu-24.04\home\username\</span>
+<span class="str">\\wsl.localhost\Ubuntu-24.04\home\</span>
+
+<span class="cmt"># 方法2: 映射为网络驱动器</span>
+<span class="cmt"># 右键 \\wsl$\Ubuntu-24.04 → 映射网络驱动器 Z:</span>
+
+<span class="cmt"># 方法3: 命令行</span>
+<span class="prompt">PS&gt; </span>cd <span class="path">\\wsl$\Ubuntu-24.04\home\user\project</span>
+<span class="prompt">PS&gt; </span>copy <span class="path">\\wsl$\Ubuntu-24.04\home\user\data.csv</span> <span class="path">C:\temp\</span></pre>
+
+  <div class="tip warn"><b>性能警告：</b>跨文件系统操作（如在WSL中访问 /mnt/c）性能较差。<b>最佳实践：</b>项目文件放在 WSL 的 <code>~/</code> 下，用 VSCode Remote-WSL 开发。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔄</span> 文件传输实用技巧</h2>
+
+  <h3 class="green">批量复制</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># Windows → WSL (在WSL中执行)</span>
+<span class="prompt">$</span> cp -r <span class="path">/mnt/c/projects/spring-app/</span> <span class="path">~/workspace/</span>
+<span class="prompt">$</span> rsync -av <span class="path">/mnt/d/data/</span> <span class="path">~/datasets/</span>
+
+<span class="cmt"># WSL → Windows</span>
+<span class="prompt">$</span> cp -r <span class="path">~/workspace/output/</span> <span class="path">/mnt/c/Users/Me/Desktop/</span>
+
+<span class="cmt"># 使用 tar 打包传输（更快）</span>
+<span class="prompt">$</span> tar czf <span class="path">/mnt/c/temp/project.tar.gz</span> <span class="path">-C ~/workspace project/</span></pre>
+
+  <h3>剪贴板互通</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># WSL → Windows 剪贴板</span>
+<span class="prompt">$</span> cat <span class="path">~/.ssh/id_rsa.pub</span> | clip.exe
+
+<span class="cmt"># Windows 剪贴板 → WSL</span>
+<span class="prompt">$</span> powershell.exe Get-Clipboard > <span class="path">~/paste.txt</span>
+
+<span class="cmt"># 管道组合</span>
+<span class="prompt">$</span> grep <span class="str">"ERROR"</span> <span class="path">app.log</span> | clip.exe</pre>
+
+  <h3 class="orange">共享目录方案</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 在 wsl.conf 中配置额外挂载</span>
+[automount]
+enabled = true
+
+<span class="cmt"># 手动挂载 (一次性)</span>
+<span class="prompt">$</span> sudo mkdir <span class="path">/mnt/shared</span>
+<span class="prompt">$</span> sudo mount -t drvfs <span class="str">'D:\shared'</span> <span class="path">/mnt/shared</span>
+
+<span class="cmt"># 多实例共享 — 用 /mnt/wsl/ 临时共享</span>
+<span class="cmt"># 在实例A中：</span>
+<span class="prompt">$</span> mkdir -p <span class="path">/mnt/wsl/share</span> && cp <span class="path">data.csv</span> <span class="path">/mnt/wsl/share/</span>
+<span class="cmt"># 在实例B中：</span>
+<span class="prompt">$</span> ls <span class="path">/mnt/wsl/share/data.csv</span></pre>
+</div>
+
+</div>
+
+<!-- ==================== S5 ==================== -->
+<div class="section-title" id="s5"><span class="num">5</span> 备份 / 克隆 / 重置 <span class="tag mid">中级</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">💾</span> 导出与备份</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># ===== 导出为 tar (完整备份) =====</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--export</span> <span class="str">Ubuntu-24.04</span> <span class="path">D:\backup\ubuntu-2024-12-01.tar</span>
+
+<span class="cmt"># 导出为 VHD 格式 (Win11, 更快/增量友好)</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--export</span> <span class="str">Ubuntu-24.04</span> <span class="path">D:\backup\ubuntu.vhdx</span> <span class="flag">--vhd</span>
+
+<span class="cmt"># ===== 自动备份脚本 (PowerShell) =====</span>
+<span class="cmt"># 保存为 backup-wsl.ps1</span>
+$date = Get-Date -Format "yyyy-MM-dd"
+$instances = @("Ubuntu-24.04", "Dev-Java", "AI-Lab")
+foreach ($inst in $instances) {
+    $file = "D:\backup\wsl\${inst}_${date}.tar"
+    Write-Host "Backing up $inst → $file"
+    wsl --export $inst $file
+}
+<span class="cmt"># 删除30天前的备份</span>
+Get-ChildItem "D:\backup\wsl\*.tar" |
+  Where-Object {$_.LastWriteTime -lt (Get-Date).AddDays(-30)} |
+  Remove-Item
+
+<span class="cmt"># 用 Windows 任务计划程序定时执行此脚本</span></pre>
+  <div class="tip success"><b>建议：</b>重大环境变更前先备份！一个 tar 包含整个文件系统，可完美还原。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">📥</span> 导入与还原</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># ===== 从 tar 导入（还原/克隆）=====</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Ubuntu-Restored</span> <span class="path">D:\wsl\ubuntu-restored</span> <span class="path">D:\backup\ubuntu-2024-12-01.tar</span>
+<span class="cmt">#          ↑新实例名       ↑安装目录(vhdx存放)      ↑备份文件</span>
+
+<span class="cmt"># 从 VHD 导入</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Ubuntu-Restored</span> <span class="path">D:\wsl\restored</span> <span class="path">D:\backup\ubuntu.vhdx</span> <span class="flag">--vhd</span>
+
+<span class="cmt"># ===== 导入后修复默认用户 =====</span>
+<span class="cmt"># import 后默认以 root 登录，需修复：</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Ubuntu-Restored</span> <span class="flag">-u</span> <span class="str">root</span>
+<span class="prompt">#</span> echo "[user]" >> /etc/wsl.conf
+<span class="prompt">#</span> echo "default=yourname" >> /etc/wsl.conf
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-t</span> <span class="str">Ubuntu-Restored</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Ubuntu-Restored</span>  <span class="cmt"># 现在以正确用户登录</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🐑</span> 克隆实例</h2>
+  <p>WSL 没有直接的 clone 命令，但 <b>导出→导入</b> 即为克隆：</p>
+  <div class="flow">
+    <span class="step">原实例</span>
+    <span class="arrow">→</span>
+    <span class="step">--export → .tar</span>
+    <span class="arrow">→</span>
+    <span class="step">--import (新名)</span>
+    <span class="arrow">→</span>
+    <span class="step">克隆完成 ✅</span>
+  </div>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 一键克隆 Ubuntu 为 Ubuntu-Clone</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--export</span> <span class="str">Ubuntu-24.04</span> - | <span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Ubuntu-Clone</span> <span class="path">D:\wsl\clone</span> -
+<span class="cmt">#  ↑ 用管道直接传输，不生成中间文件（超快！）</span>
+
+<span class="cmt"># 实战：为新项目快速创建隔离环境</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--export</span> <span class="str">Ubuntu-24.04</span> - | <span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Project-X</span> <span class="path">D:\wsl\project-x</span> -
+
+<span class="cmt"># 完整克隆脚本</span>
+function Clone-WSL($source, $target, $path) {
+    New-Item -ItemType Directory -Force -Path $path
+    wsl --export $source - | wsl --import $target $path -
+    Write-Host "✅ Cloned $source → $target at $path"
+}</pre>
+  <div class="tip"><b>管道克隆</b>使用 <code>-</code> 表示 stdin/stdout，省去磁盘空间和时间。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔄</span> 重置与清理</h2>
+
+  <h3 class="orange">重置实例（恢复出厂）</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 方法1: Windows 设置中重置</span>
+<span class="cmt"># 设置 → 应用 → 已安装应用 → Ubuntu → 高级选项 → 重置</span>
+
+<span class="cmt"># 方法2: 注销 + 重新安装</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--unregister</span> <span class="str">Ubuntu-24.04</span>  <span class="cmt"># ⚠️ 删除所有数据!</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--install -d</span> <span class="str">Ubuntu-24.04</span>   <span class="cmt"># 全新安装</span>
+
+<span class="cmt"># 方法3: 从备份还原 (推荐)</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--unregister</span> <span class="str">Ubuntu-24.04</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Ubuntu-24.04</span> <span class="path">D:\wsl\ubuntu</span> <span class="path">D:\backup\clean-base.tar</span></pre>
+
+  <h3 class="pink">磁盘空间回收</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># WSL2 的 vhdx 虚拟磁盘不会自动缩小</span>
+
+<span class="cmt"># 方法1: sparseVhd (推荐，.wslconfig 中设置)</span>
+sparseVhd=true
+
+<span class="cmt"># 方法2: 手动压缩</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--shutdown</span>
+<span class="prompt">PS&gt; </span>diskpart
+DISKPART&gt; select vdisk file="<span class="path">C:\Users\You\AppData\Local\Packages\...\ext4.vhdx</span>"
+DISKPART&gt; compact vdisk
+DISKPART&gt; exit
+
+<span class="cmt"># 方法3: Optimize-VHD (需 Hyper-V 模块)</span>
+<span class="prompt">PS&gt; </span>Optimize-VHD -Path "<span class="path">...\ext4.vhdx</span>" -Mode Full</pre>
+  <div class="tip warn"><b>⚠️ 注销前必须备份！</b><code>--unregister</code> 会永久删除实例的所有数据。</div>
+</div>
+
+</div>
+
+<!-- ==================== S6 ==================== -->
+<div class="section-title" id="s6"><span class="num">6</span> 全栈开发环境搭建 <span class="tag mid">中级</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">☕</span> Java 开发环境</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># SDKMAN 管理多版本 JDK</span>
+<span class="prompt">$</span> curl -s <span class="str">"https://get.sdkman.io"</span> | bash
+<span class="prompt">$</span> source ~/.sdkman/bin/sdkman-init.sh
+
+<span class="prompt">$</span> sdk install java 21.0.2-tem    <span class="cmt"># JDK 21</span>
+<span class="prompt">$</span> sdk install java 17.0.10-tem   <span class="cmt"># JDK 17</span>
+<span class="prompt">$</span> sdk use java 21.0.2-tem        <span class="cmt"># 切换版本</span>
+
+<span class="prompt">$</span> sdk install maven
+<span class="prompt">$</span> sdk install gradle
+
+<span class="cmt"># Spring Boot 项目</span>
+<span class="prompt">$</span> mvn spring-boot:run
+<span class="cmt"># Windows 浏览器访问 http://localhost:8080 ✅</span>
+
+<span class="cmt"># 构建 & 调试</span>
+<span class="prompt">$</span> mvn clean package -DskipTests
+<span class="prompt">$</span> java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005 -jar app.jar
+<span class="cmt"># IDEA 远程调试连接 localhost:5005</span></pre>
+  <div class="tip"><b>场景：</b>Spring Cloud 微服务开发，用 WSL 跑 Nacos/Redis/MySQL 容器，IDEA 远程调试。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🐍</span> Python 开发环境</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># pyenv 管理多版本 Python</span>
+<span class="prompt">$</span> sudo apt install -y build-essential libssl-dev zlib1g-dev \
+    libbz2-dev libreadline-dev libsqlite3-dev libffi-dev
+<span class="prompt">$</span> curl https://pyenv.run | bash
+<span class="cmt"># 添加到 ~/.bashrc:</span>
+<span class="cmt"># export PATH="$HOME/.pyenv/bin:$PATH"</span>
+<span class="cmt"># eval "$(pyenv init -)"</span>
+
+<span class="prompt">$</span> pyenv install 3.12.3
+<span class="prompt">$</span> pyenv global 3.12.3
+
+<span class="cmt"># Poetry 项目管理</span>
+<span class="prompt">$</span> pip install poetry
+<span class="prompt">$</span> poetry new my-api && cd my-api
+<span class="prompt">$</span> poetry add fastapi uvicorn[standard]
+<span class="prompt">$</span> poetry run uvicorn main:app --reload --host 0.0.0.0
+
+<span class="cmt"># Conda (AI/数据科学)</span>
+<span class="prompt">$</span> wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+<span class="prompt">$</span> bash Miniconda3-latest-Linux-x86_64.sh
+<span class="prompt">$</span> conda create -n ml python=3.11
+<span class="prompt">$</span> conda activate ml</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔷</span> Golang 开发环境</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 安装 Go</span>
+<span class="prompt">$</span> wget https://go.dev/dl/go1.22.4.linux-amd64.tar.gz
+<span class="prompt">$</span> sudo rm -rf /usr/local/go
+<span class="prompt">$</span> sudo tar -C /usr/local -xzf go1.22.4.linux-amd64.tar.gz
+
+<span class="cmt"># ~/.bashrc 添加</span>
+export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin
+export GOPROXY=https://goproxy.cn,direct
+export GOPRIVATE=git.yourcompany.com
+
+<span class="prompt">$</span> go version
+
+<span class="cmt"># 常用工具</span>
+<span class="prompt">$</span> go install github.com/air-verse/air@latest         <span class="cmt"># 热重载</span>
+<span class="prompt">$</span> go install github.com/swaggo/swag/cmd/swag@latest   <span class="cmt"># Swagger</span>
+<span class="prompt">$</span> go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+
+<span class="cmt"># 微服务项目</span>
+<span class="prompt">$</span> mkdir my-service && cd my-service
+<span class="prompt">$</span> go mod init github.com/you/my-service
+<span class="prompt">$</span> air  <span class="cmt"># 热重载开发</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🛠️</span> 通用开发工具</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># VSCode 连接 WSL (最佳 IDE 体验)</span>
+<span class="prompt">$</span> code .  <span class="cmt"># 在 WSL 目录中直接打开</span>
+
+<span class="cmt"># Git 配置</span>
+<span class="prompt">$</span> git config --global user.name <span class="str">"Your Name"</span>
+<span class="prompt">$</span> git config --global user.email <span class="str">"you@email.com"</span>
+<span class="prompt">$</span> git config --global credential.helper <span class="str">"/mnt/c/Program\ Files/Git/mingw64/bin/git-credential-manager.exe"</span>
+<span class="cmt"># ↑ 复用 Windows Git 凭据管理器</span>
+
+<span class="cmt"># SSH Key (跨 WSL/Windows 共享)</span>
+<span class="prompt">$</span> ssh-keygen -t ed25519 -C <span class="str">"you@email.com"</span>
+<span class="prompt">$</span> cat ~/.ssh/id_ed25519.pub | clip.exe  <span class="cmt"># 复制到剪贴板</span>
+
+<span class="cmt"># 基础工具集</span>
+<span class="prompt">$</span> sudo apt update && sudo apt install -y \
+    build-essential curl wget git unzip jq tree \
+    htop tmux zsh ripgrep fd-find bat \
+    redis-tools postgresql-client mysql-client
+
+<span class="cmt"># Oh My Zsh</span>
+<span class="prompt">$</span> sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+
+<span class="cmt"># Node.js (前端/全栈)</span>
+<span class="prompt">$</span> curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+<span class="prompt">$</span> nvm install 20 && nvm use 20</pre>
+</div>
+
+</div>
+
+<!-- ==================== S7 ==================== -->
+<div class="section-title" id="s7"><span class="num">7</span> Docker & 微服务 <span class="tag adv">高级</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">🐳</span> Docker in WSL2</h2>
+  <h3 class="green">方案A: Docker Desktop (简单)</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 安装 Docker Desktop for Windows</span>
+<span class="cmt"># 设置 → Resources → WSL Integration → 启用你的发行版</span>
+<span class="cmt"># WSL 中直接可用 docker 命令</span>
+<span class="prompt">$</span> docker run --rm hello-world</pre>
+
+  <h3>方案B: 原生 Docker Engine (推荐, 无许可证问题)</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 在 WSL 中直接安装 Docker Engine</span>
+<span class="prompt">$</span> sudo apt update
+<span class="prompt">$</span> sudo apt install -y ca-certificates curl gnupg
+<span class="prompt">$</span> sudo install -m 0755 -d /etc/apt/keyrings
+<span class="prompt">$</span> curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+    sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+<span class="prompt">$</span> echo "deb [arch=$(dpkg --print-architecture) \
+    signed-by=/etc/apt/keyrings/docker.gpg] \
+    https://download.docker.com/linux/ubuntu \
+    $(. /etc/os-release && echo $VERSION_CODENAME) stable" | \
+    sudo tee /etc/apt/sources.list.d/docker.list
+<span class="prompt">$</span> sudo apt update
+<span class="prompt">$</span> sudo apt install -y docker-ce docker-ce-cli containerd.io \
+    docker-buildx-plugin docker-compose-plugin
+
+<span class="prompt">$</span> sudo usermod -aG docker $USER
+<span class="prompt">$</span> sudo systemctl enable docker  <span class="cmt"># 需 systemd</span>
+<span class="prompt">$</span> sudo systemctl start docker
+<span class="prompt">$</span> docker compose version</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔌</span> 微服务开发栈</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># docker-compose.yml — 本地微服务基础设施</span>
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8
+    ports: ["3306:3306"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+    volumes: [mysql-data:/var/lib/mysql]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  nacos:
+    image: nacos/nacos-server:v2.3.0
+    ports: ["8848:8848","9848:9848"]
+    environment:
+      MODE: standalone
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672","15672:15672"]
+
+  elasticsearch:
+    image: elasticsearch:8.12.0
+    ports: ["9200:9200"]
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    mem_limit: 1g
+
+  consul:
+    image: consul:1.15
+    ports: ["8500:8500"]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.54
+    ports: ["16686:16686","4318:4318"]
+
+volumes:
+  mysql-data:</pre>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 一键启动所有基础设施</span>
+<span class="prompt">$</span> docker compose up -d
+
+<span class="cmt"># Windows 浏览器访问</span>
+<span class="cmt"># Nacos:    http://localhost:8848/nacos</span>
+<span class="cmt"># RabbitMQ: http://localhost:15672</span>
+<span class="cmt"># Consul:   http://localhost:8500</span>
+<span class="cmt"># Jaeger:   http://localhost:16686</span>
+<span class="cmt"># ES:       http://localhost:9200</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">☸️</span> K8s 本地开发</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># Kind — 在 Docker 中运行 K8s 集群</span>
+<span class="prompt">$</span> go install sigs.k8s.io/kind@latest
+<span class="prompt">$</span> kind create cluster --name dev-cluster
+
+<span class="cmt"># 或 Minikube</span>
+<span class="prompt">$</span> curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+<span class="prompt">$</span> sudo install minikube-linux-amd64 /usr/local/bin/minikube
+<span class="prompt">$</span> minikube start --driver=docker --cpus=4 --memory=4g
+
+<span class="cmt"># kubectl</span>
+<span class="prompt">$</span> curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+<span class="prompt">$</span> sudo install kubectl /usr/local/bin/
+<span class="prompt">$</span> kubectl get nodes
+
+<span class="cmt"># Helm</span>
+<span class="prompt">$</span> curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+<span class="prompt">$</span> helm repo add bitnami https://charts.bitnami.com/bitnami
+
+<span class="cmt"># Skaffold (K8s 持续开发)</span>
+<span class="prompt">$</span> curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/latest/skaffold-linux-amd64
+<span class="prompt">$</span> sudo install skaffold /usr/local/bin/
+<span class="prompt">$</span> skaffold dev  <span class="cmt"># 代码改动自动构建部署到 K8s</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">📊</span> 可观测性工具链</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># Prometheus + Grafana (监控)</span>
+services:
+  prometheus:
+    image: prom/prometheus
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+
+<span class="cmt"># Loki + Promtail (日志)</span>
+  loki:
+    image: grafana/loki:2.9.0
+    ports: ["3100:3100"]
+
+<span class="cmt"># 链路追踪 — Jaeger / Zipkin</span>
+<span class="cmt"># Spring Boot 集成 → Micrometer Tracing</span>
+<span class="cmt"># Go 集成 → OpenTelemetry SDK</span>
+<span class="cmt"># Python 集成 → opentelemetry-python</span></pre>
+  <div class="tip success"><b>全栈可观测：</b>Java/Go/Python 服务 → OpenTelemetry → Jaeger(链路) + Prometheus(指标) + Loki(日志) → Grafana 统一面板</div>
+</div>
+
+</div>
+
+<!-- ==================== S8 ==================== -->
+<div class="section-title" id="s8"><span class="num">8</span> AI / GPU 加速 <span class="tag adv">高级</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">🤖</span> GPU & CUDA in WSL2</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 前提: 安装 Windows NVIDIA 驱动 (Game Ready / Studio)</span>
+<span class="cmt"># ⚠️ 不要在 WSL 内安装 Linux 显卡驱动!</span>
+
+<span class="cmt"># 验证 GPU 访问</span>
+<span class="prompt">$</span> nvidia-smi   <span class="cmt"># 应该能看到你的 GPU 信息</span>
+
+<span class="cmt"># 安装 CUDA Toolkit (仅 WSL 版)</span>
+<span class="prompt">$</span> wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
+<span class="prompt">$</span> sudo dpkg -i cuda-keyring_1.1-1_all.deb
+<span class="prompt">$</span> sudo apt update
+<span class="prompt">$</span> sudo apt install -y cuda-toolkit-12-4
+
+<span class="cmt"># 验证 CUDA</span>
+<span class="prompt">$</span> nvcc --version
+
+<span class="cmt"># cuDNN</span>
+<span class="prompt">$</span> sudo apt install -y libcudnn8 libcudnn8-dev</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🧠</span> AI/ML 开发环境</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># PyTorch (GPU)</span>
+<span class="prompt">$</span> conda create -n torch python=3.11 -y
+<span class="prompt">$</span> conda activate torch
+<span class="prompt">$</span> pip install torch torchvision torchaudio --index-url \
+    https://download.pytorch.org/whl/cu124
+<span class="prompt">$</span> python -c "import torch; print(torch.cuda.is_available())"  <span class="cmt"># True</span>
+
+<span class="cmt"># TensorFlow (GPU)</span>
+<span class="prompt">$</span> pip install tensorflow[and-cuda]
+
+<span class="cmt"># Jupyter Lab</span>
+<span class="prompt">$</span> pip install jupyterlab
+<span class="prompt">$</span> jupyter lab --ip=0.0.0.0 --port=8888 --no-browser
+<span class="cmt"># Windows 浏览器打开 http://localhost:8888</span>
+
+<span class="cmt"># LLM 本地部署 — Ollama</span>
+<span class="prompt">$</span> curl -fsSL https://ollama.com/install.sh | sh
+<span class="prompt">$</span> ollama run llama3        <span class="cmt"># 本地运行大模型</span>
+<span class="prompt">$</span> ollama run codellama     <span class="cmt"># 代码助手</span>
+<span class="prompt">$</span> ollama run qwen2:7b      <span class="cmt"># 通义千问</span>
+
+<span class="cmt"># LangChain + 本地 LLM</span>
+<span class="prompt">$</span> pip install langchain langchain-community chromadb
+<span class="cmt"># 构建本地知识库 RAG 应用</span>
+
+<span class="cmt"># GPU Docker 容器</span>
+<span class="prompt">$</span> docker run --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi</pre>
+  <div class="tip"><b>实战场景：</b>WSL 中跑 Ollama 本地模型 → Python FastAPI 封装 API → Go/Java 微服务调用 → 前端展示</div>
+</div>
+
+</div>
+
+<!-- ==================== S9 ==================== -->
+<div class="section-title" id="s9"><span class="num">9</span> 高阶技巧 <span class="tag pro">专家</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">🖥️</span> WSLg 图形应用</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># WSLg 自动启用 (Win11), 可直接运行 Linux GUI 应用</span>
+
+<span class="cmt"># 示例: 安装 Linux GUI 工具</span>
+<span class="prompt">$</span> sudo apt install -y gedit nautilus x11-apps
+
+<span class="cmt"># 运行</span>
+<span class="prompt">$</span> gedit &amp;             <span class="cmt"># 文本编辑器</span>
+<span class="prompt">$</span> nautilus &amp;           <span class="cmt"># 文件管理器</span>
+<span class="prompt">$</span> xclock &amp;             <span class="cmt"># 测试 X11</span>
+
+<span class="cmt"># IDE 类</span>
+<span class="prompt">$</span> sudo snap install intellij-idea-community --classic
+<span class="prompt">$</span> sudo snap install pycharm-community --classic
+
+<span class="cmt"># 数据库工具</span>
+<span class="prompt">$</span> sudo snap install dbeaver-ce
+
+<span class="cmt"># Chrome 浏览器</span>
+<span class="prompt">$</span> wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+<span class="prompt">$</span> sudo dpkg -i google-chrome-stable_current_amd64.deb
+<span class="prompt">$</span> google-chrome &amp;</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔧</span> systemd 服务管理</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 确认 systemd 已启用 (wsl.conf 中 boot.systemd=true)</span>
+<span class="prompt">$</span> systemctl list-units --type=service
+
+<span class="cmt"># 常见服务管理</span>
+<span class="prompt">$</span> sudo systemctl start docker
+<span class="prompt">$</span> sudo systemctl enable docker   <span class="cmt"># 开机自启</span>
+<span class="prompt">$</span> sudo systemctl status docker
+
+<span class="cmt"># 自定义服务 — 如启动 Java 应用</span>
+<span class="prompt">$</span> sudo tee /etc/systemd/system/myapp.service &lt;&lt;'EOF'
+[Unit]
+Description=My Spring Boot App
+After=network.target
+
+[Service]
+Type=simple
+User=yourname
+WorkingDirectory=/home/yourname/apps
+ExecStart=/usr/bin/java -jar app.jar --spring.profiles.active=dev
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+<span class="prompt">$</span> sudo systemctl daemon-reload
+<span class="prompt">$</span> sudo systemctl enable myapp
+<span class="prompt">$</span> sudo systemctl start myapp
+<span class="prompt">$</span> journalctl -u myapp -f  <span class="cmt"># 查看日志</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">📜</span> 自动化启动脚本</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># /etc/wsl.conf 启动命令</span>
+[boot]
+systemd=true
+command="sh /root/startup.sh"
+
+<span class="cmt"># /root/startup.sh</span>
+#!/bin/bash
+<span class="cmt"># 启动常用服务</span>
+systemctl start docker
+systemctl start redis-server
+systemctl start mysql
+
+<span class="cmt"># 设置环境变量</span>
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+export GOROOT=/usr/local/go
+export PATH=$GOROOT/bin:$JAVA_HOME/bin:$PATH
+
+<span class="cmt"># 启动开发用 Nginx 反向代理</span>
+systemctl start nginx</pre>
+  <h3 class="orange">Windows 登录时自动启动 WSL</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 创建 VBS 脚本 (无窗口静默启动)</span>
+<span class="cmt"># C:\Users\You\startup-wsl.vbs</span>
+Set ws = CreateObject("Wscript.Shell")
+ws.Run "wsl -d Ubuntu-24.04 --exec sh -c 'sleep infinity'", 0
+
+<span class="cmt"># 放入启动目录:</span>
+<span class="cmt"># shell:startup (Win+R 输入)</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">⚡</span> 性能优化技巧</h2>
+  <ul>
+    <li><b>项目放 Linux 文件系统：</b>始终在 <code>~/</code> 下开发，避免 <code>/mnt/c/</code></li>
+    <li><b>VSCode Remote-WSL：</b>文件操作全在 Linux 侧，性能接近原生</li>
+    <li><b>排除 Windows Defender 扫描：</b></li>
+  </ul>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># PowerShell (管理员) — 排除 WSL 目录</span>
+<span class="prompt">PS&gt; </span>Add-MpPreference -ExclusionPath "\\wsl$"
+<span class="prompt">PS&gt; </span>Add-MpPreference -ExclusionPath "\\wsl.localhost"
+<span class="prompt">PS&gt; </span>Add-MpPreference -ExclusionProcess "wsl.exe"
+<span class="prompt">PS&gt; </span>Add-MpPreference -ExclusionProcess "wslhost.exe"</pre>
+  <ul>
+    <li><b>内存回收：</b><code>.wslconfig</code> 中设 <code>autoMemoryReclaim=gradual</code></li>
+    <li><b>IO 密集操作用 ext4：</b>编译、git、npm install 全放 Linux 侧</li>
+    <li><b>关闭 WSLg（不需要 GUI 时）：</b><code>guiApplications=false</code></li>
+    <li><b>大项目用独立实例：</b>避免 node_modules 等互相影响</li>
+  </ul>
+
+  <h3 class="green">.gitattributes 跨平台配置</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 防止 Windows/Linux 换行符问题</span>
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh  text eol=lf</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">📦</span> 自定义发行版导入</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 从 Docker 镜像创建自定义 WSL 发行版</span>
+
+<span class="cmt"># 1. 导出 Docker 容器文件系统</span>
+<span class="prompt">$</span> docker run -t --name temp alpine:latest /bin/true
+<span class="prompt">$</span> docker export temp > <span class="path">/mnt/c/temp/alpine.tar</span>
+<span class="prompt">$</span> docker rm temp
+
+<span class="cmt"># 2. 导入为 WSL 实例</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">Alpine</span> <span class="path">D:\wsl\alpine</span> <span class="path">C:\temp\alpine.tar</span>
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">-d</span> <span class="str">Alpine</span>
+
+<span class="cmt"># 甚至可以导入: Arch Linux, NixOS, Fedora 等</span>
+<span class="cmt"># 任何 rootfs tarball 都可以!</span>
+
+<span class="cmt"># CentOS Stream (模拟生产环境)</span>
+<span class="prompt">$</span> docker export $(docker create quay.io/centos/centos:stream9) > centos9.tar
+<span class="prompt">PS&gt; </span><span class="cmd">wsl</span> <span class="flag">--import</span> <span class="str">CentOS9</span> <span class="path">D:\wsl\centos9</span> <span class="path">centos9.tar</span></pre>
+  <div class="tip"><b>生产环境一致性：</b>开发用 Ubuntu，但用 CentOS 实例测试部署脚本和 Ansible Playbook。</div>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔒</span> SSH 远程开发</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 在 WSL 中启动 SSH 服务</span>
+<span class="prompt">$</span> sudo apt install openssh-server
+<span class="prompt">$</span> sudo systemctl enable ssh
+<span class="prompt">$</span> sudo systemctl start ssh
+
+<span class="cmt"># 从其他机器连接 (镜像网络模式)</span>
+<span class="cmt"># ssh user@windows-ip</span>
+
+<span class="cmt"># IDEA / GoLand 远程开发</span>
+<span class="cmt"># IDEA → Remote Development → SSH → localhost:22</span>
+
+<span class="cmt"># VSCode Remote-SSH</span>
+<span class="cmt"># 配置 ~/.ssh/config (Windows 侧)</span>
+Host wsl-dev
+  HostName localhost
+  User yourname
+  Port 22</pre>
+</div>
+
+</div>
+
+<!-- ==================== S10 ==================== -->
+<div class="section-title" id="s10"><span class="num">10</span> 网络与代理 <span class="tag adv">高级</span></div>
+<div class="grid">
+
+<div class="card">
+  <h2><span class="icon">🌐</span> 网络模式详解</h2>
+  <table>
+    <tr><th>模式</th><th>设置</th><th>特点</th></tr>
+    <tr><td><b>NAT</b> (默认)</td><td>默认不设置</td><td>WSL 有独立 IP，通过 NAT 访问外网</td></tr>
+    <tr><td><b>Mirrored</b> ⭐</td><td><code>networkingMode=mirrored</code></td><td>共享 Windows IP，localhost 互通</td></tr>
+  </table>
+
+  <h3 class="green">推荐: 镜像模式 (Win11 22H2+)</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># .wslconfig</span>
+[wsl2]
+networkingMode=mirrored
+dnsTunneling=true
+autoProxy=true
+
+<span class="cmt"># 优点:</span>
+<span class="cmt"># ✅ WSL 服务直接用 localhost 访问</span>
+<span class="cmt"># ✅ 外部网络可直接访问 WSL 端口</span>
+<span class="cmt"># ✅ 自动继承 Windows 代理设置</span>
+<span class="cmt"># ✅ IPv6 支持</span></pre>
+
+  <h3 class="orange">NAT 模式下端口转发</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># 从局域网其他设备访问 WSL 服务</span>
+<span class="prompt">PS&gt; </span>netsh interface portproxy add v4tov4 `
+    listenport=8080 listenaddress=0.0.0.0 `
+    connectport=8080 connectaddress=$(wsl hostname -I)
+
+<span class="cmt"># 查看端口转发规则</span>
+<span class="prompt">PS&gt; </span>netsh interface portproxy show all
+
+<span class="cmt"># 删除规则</span>
+<span class="prompt">PS&gt; </span>netsh interface portproxy delete v4tov4 listenport=8080 listenaddress=0.0.0.0</pre>
+</div>
+
+<div class="card">
+  <h2><span class="icon">🔗</span> 代理配置</h2>
+  <pre><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt"># ===== 方案1: 镜像模式 + autoProxy (最简单) =====</span>
+<span class="cmt"># .wslconfig 中设置 autoProxy=true</span>
+<span class="cmt"># 自动继承 Windows 系统代理，无需任何配置!</span>
+
+<span class="cmt"># ===== 方案2: 手动设置环境变量 =====</span>
+<span class="cmt"># ~/.bashrc 或 ~/.zshrc</span>
+export http_proxy="http://127.0.0.1:7890"
+export https_proxy="http://127.0.0.1:7890"
+export all_proxy="socks5://127.0.0.1:7891"
+export no_proxy="localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+
+<span class="cmt"># 函数快速开关代理</span>
+proxy_on() {
+    export http_proxy="http://127.0.0.1:7890"
+    export https_proxy="$http_proxy"
+    export all_proxy="socks5://127.0.0.1:7891"
+    echo "🟢 Proxy ON"
+}
+proxy_off() {
+    unset http_proxy https_proxy all_proxy
+    echo "🔴 Proxy OFF"
+}
+
+<span class="cmt"># Git 代理</span>
+<span class="prompt">$</span> git config --global http.proxy http://127.0.0.1:7890
+<span class="prompt">$</span> git config --global https.proxy http://127.0.0.1:7890
+
+<span class="cmt"># Docker 代理 (/etc/docker/daemon.json)</span>
+{
+  "proxies": {
+    "http-proxy": "http://127.0.0.1:7890",
+    "https-proxy": "http://127.0.0.1:7890"
+  },
+  "registry-mirrors": ["https://mirror.ccs.tencentyun.com"]
+}
+
+<span class="cmt"># Maven 代理 (~/.m2/settings.xml)</span>
+&lt;proxy&gt;
+  &lt;protocol&gt;https&lt;/protocol&gt;
+  &lt;host&gt;127.0.0.1&lt;/host&gt;
+  &lt;port&gt;7890&lt;/port&gt;
+&lt;/proxy&gt;
+
+<span class="cmt"># Go 代理</span>
+export GOPROXY=https://goproxy.cn,direct</pre>
+</div>
+
+</div>
+
+<!-- ==================== WORKFLOW ==================== -->
+<div class="section-title" id="workflow"><span class="num">★</span> 全栈工作流总览</div>
+<div class="grid">
+
+<div class="card full">
+  <h2><span class="icon">🗺️</span> 推荐的 WSL 全栈开发架构</h2>
+  <div class="highlight-box" style="text-align:center; font-size:0.85em;">
+    <div class="flow" style="justify-content:center">
+      <span class="step" style="background:#f0883e22;border-color:#f0883e">Windows 宿主</span>
+    </div>
+    <div style="color:var(--text-dim)">┃ VSCode Remote-WSL / IDEA Gateway / Terminal</div>
+    <div class="flow" style="justify-content:center;flex-wrap:wrap;">
+      <span class="step" style="background:#3fb95022;border-color:#3fb950">Dev-Java<br><small>JDK21 + Spring Boot</small></span>
+      <span class="step" style="background:#58a6ff22;border-color:#58a6ff">Dev-Go<br><small>Go 1.22 + Gin/gRPC</small></span>
+      <span class="step" style="background:#3fb95022;border-color:#3fb950">Dev-Python<br><small>FastAPI + LangChain</small></span>
+      <span class="step" style="background:#d2a8ff22;border-color:#d2a8ff">AI-Lab<br><small>CUDA + PyTorch</small></span>
+      <span class="step" style="background:#f778ba22;border-color:#f778ba">Docker-Host<br><small>MySQL/Redis/MQ/ES</small></span>
+    </div>
+    <div style="color:var(--text-dim)">┃ localhost 互通 (镜像网络) / /mnt/wsl/ 共享</div>
+    <div class="flow" style="justify-content:center">
+      <span class="step">💻 浏览器</span>
+      <span class="arrow">+</span>
+      <span class="step">📱 移动端测试</span>
+      <span class="arrow">+</span>
+      <span class="step">🧪 Postman</span>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div>
+      <h3 class="green">日常开发流程</h3>
+      <ol>
+        <li>启动 WSL（或自动随 Windows 启动）</li>
+        <li><code>docker compose up -d</code> 启动中间件</li>
+        <li>VSCode / IDEA 连接 WSL 实例</li>
+        <li>代码放在 <code>~/workspace/</code> (Linux侧)</li>
+        <li>Git 操作全在 WSL 内完成</li>
+        <li>浏览器 <code>localhost</code> 测试/调试</li>
+        <li>完成后 <code>docker compose down</code></li>
+      </ol>
+    </div>
+    <div>
+      <h3 class="orange">最佳实践 Checklist</h3>
+      <ol>
+        <li>✅ 使用 WSL2 + 镜像网络模式</li>
+        <li>✅ 启用 systemd</li>
+        <li>✅ 项目文件放 Linux 文件系统</li>
+        <li>✅ 定期备份重要实例</li>
+        <li>✅ 不同技术栈用不同实例</li>
+        <li>✅ 排除 Defender 扫描</li>
+        <li>✅ 限制内存上限避免吃满</li>
+        <li>✅ 使用 sparseVhd 自动回收磁盘</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== QUICK REF ==================== -->
+<div class="section-title">📋 命令速查卡</div>
+<div class="grid">
+<div class="card full">
+  <table>
+    <tr><th>操作</th><th>命令</th><th>说明</th></tr>
+    <tr><td>安装</td><td><code>wsl --install -d Ubuntu-24.04</code></td><td>安装指定发行版</td></tr>
+    <tr><td>启动</td><td><code>wsl -d &lt;name&gt;</code></td><td>启动指定实例</td></tr>
+    <tr><td>停止</td><td><code>wsl -t &lt;name&gt;</code></td><td>停止指定实例</td></tr>
+    <tr><td>全部停止</td><td><code>wsl --shutdown</code></td><td>关闭 WSL 引擎</td></tr>
+    <tr><td>列出</td><td><code>wsl -l -v</code></td><td>列出所有实例和状态</td></tr>
+    <tr><td>设默认</td><td><code>wsl --set-default &lt;name&gt;</code></td><td>设置默认实例</td></tr>
+    <tr><td>备份</td><td><code>wsl --export &lt;name&gt; file.tar</code></td><td>导出实例为 tar</td></tr>
+    <tr><td>还原</td><td><code>wsl --import &lt;new&gt; &lt;dir&gt; file.tar</code></td><td>从 tar 导入新实例</td></tr>
+    <tr><td>克隆</td><td><code>wsl --export A - | wsl --import B dir -</code></td><td>管道克隆，无中间文件</td></tr>
+    <tr><td>删除</td><td><code>wsl --unregister &lt;name&gt;</code></td><td>⚠️ 不可逆删除</td></tr>
+    <tr><td>更新</td><td><code>wsl --update</code></td><td>更新 WSL 内核</td></tr>
+    <tr><td>执行命令</td><td><code>wsl -d &lt;name&gt; &lt;cmd&gt;</code></td><td>在指定实例执行命令</td></tr>
+    <tr><td>挂载磁盘</td><td><code>wsl --mount \\.\PHYSICALDRIVE1</code></td><td>挂载物理磁盘(Win11)</td></tr>
+    <tr><td>访问Windows</td><td><code>/mnt/c/ /mnt/d/</code></td><td>WSL→Windows 文件</td></tr>
+    <tr><td>访问WSL</td><td><code>\\wsl$\&lt;name&gt;\</code></td><td>Windows→WSL 文件</td></tr>
+  </table>
+</div>
+</div>
+
+<footer>
+  WSL Cheatsheet for Full-Stack Developers · Java / Python / Go / AI / Microservices · 2024-2025
+  <br>Powered by WSL2 + ❤️ · 建议收藏此页面 Ctrl+D
+</footer>
+
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.parentElement;
+  const code = pre.textContent.replace('复制', '').trim();
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✅ 已复制';
+    setTimeout(() => btn.textContent = '复制', 1500);
+  });
+}
+
+// Nav active state
+const sections = document.querySelectorAll('.section-title[id]');
+const navLinks = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 160) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>

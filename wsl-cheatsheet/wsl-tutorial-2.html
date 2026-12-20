@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSL 全栈开发者完全手册</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--accent3:#d2a8ff;--accent4:#f0883e;--code-bg:#0d1117;--sidebar-w:280px;--header-h:60px}
+[data-theme="light"]{--bg:#ffffff;--bg2:#f6f8fa;--bg3:#eaeef2;--border:#d0d7de;--text:#1f2328;--text2:#656d76;--accent:#0969da;--accent2:#1a7f37;--accent3:#8250df;--accent4:#bc4c00;--code-bg:#f6f8fa}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Noto Sans SC,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;transition:background .3s,color .3s}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Header */
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;z-index:100;gap:16px}
+.header .logo{font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.header .logo span{font-size:12px;-webkit-text-fill-color:var(--text2);font-weight:400;margin-left:8px}
+.search-box{flex:1;max-width:400px;position:relative}
+.search-box input{width:100%;padding:8px 12px 8px 36px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none;transition:border .2s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--text2)}
+.header-actions{display:flex;gap:8px;margin-left:auto}
+.header-actions button{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text2);cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;transition:all .2s}
+.header-actions button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Sidebar */
+.sidebar{position:fixed;top:var(--header-h);left:0;width:var(--sidebar-w);height:calc(100vh - var(--header-h));background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;padding:16px 0;z-index:90;transition:transform .3s}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.nav-group{margin-bottom:4px}
+.nav-group-title{padding:8px 20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text2)}
+.nav-item{display:block;padding:6px 20px 6px 28px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(88,166,255,.06)}
+
+/* Main */
+.main{margin-left:var(--sidebar-w);margin-top:var(--header-h);padding:32px 48px 80px;max-width:960px}
+.section{display:none;animation:fadeIn .3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section h1{font-size:32px;font-weight:700;margin-bottom:8px;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.section h2{font-size:22px;font-weight:600;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);color:var(--text)}
+.section h3{font-size:17px;font-weight:600;margin:24px 0 8px;color:var(--accent)}
+.section p{margin:8px 0;color:var(--text2);font-size:14.5px}
+.section ul,.section ol{margin:8px 0 8px 20px;color:var(--text2);font-size:14.5px}
+.section li{margin:4px 0}
+
+/* Code blocks */
+.code-block{position:relative;margin:12px 0;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.code-header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg3);border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}
+.code-header .lang{text-transform:uppercase;font-weight:600;letter-spacing:.5px}
+.copy-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:2px 10px;color:var(--text2);cursor:pointer;font-size:11px;transition:all .2s}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--accent2);color:var(--accent2)}
+pre{margin:0;padding:16px;background:var(--code-bg);overflow-x:auto;font-size:13px;line-height:1.6}
+code{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:13px}
+:not(pre)>code{background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:12.5px;color:var(--accent3)}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border .2s}
+.card:hover{border-color:var(--accent)}
+.card h4{font-size:14px;margin-bottom:6px;color:var(--text)}
+.card p{font-size:12.5px;color:var(--text2);margin:0}
+
+/* Alert boxes */
+.alert{padding:12px 16px;border-radius:8px;margin:12px 0;font-size:13.5px;border-left:4px solid}
+.alert.info{background:rgba(88,166,255,.08);border-color:var(--accent);color:var(--accent)}
+.alert.warn{background:rgba(240,136,62,.08);border-color:var(--accent4);color:var(--accent4)}
+.alert.success{background:rgba(63,185,80,.08);border-color:var(--accent2);color:var(--accent2)}
+.alert.danger{background:rgba(248,81,73,.08);border-color:#f85149;color:#f85149}
+
+/* Table */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+th{background:var(--bg3);text-align:left;padding:10px 12px;border:1px solid var(--border);font-weight:600;color:var(--text)}
+td{padding:8px 12px;border:1px solid var(--border);color:var(--text2)}
+tr:hover td{background:var(--bg2)}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;margin:2px}
+.tag.blue{background:rgba(88,166,255,.15);color:var(--accent)}
+.tag.green{background:rgba(63,185,80,.15);color:var(--accent2)}
+.tag.purple{background:rgba(210,168,255,.15);color:var(--accent3)}
+.tag.orange{background:rgba(240,136,62,.15);color:var(--accent4)}
+
+/* Steps */
+.steps{counter-reset:step;margin:16px 0}
+.step{position:relative;padding:12px 16px 12px 52px;margin:8px 0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;counter-increment:step}
+.step::before{content:counter(step);position:absolute;left:16px;top:12px;width:24px;height:24px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.step h4{font-size:14px;margin-bottom:4px;color:var(--text)}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin:16px 0 0;gap:4px}
+.tab{padding:8px 16px;font-size:13px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none;padding:16px 0}
+.tab-content.active{display:block}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* Mobile */
+.menu-btn{display:none;background:none;border:none;color:var(--text);cursor:pointer;font-size:20px}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:24px 16px 60px}
+  .menu-btn{display:block}
+  .search-box{max-width:200px}
+  .card-grid{grid-template-columns:1fr}
+}
+
+/* Breadcrumb */
+.breadcrumb{font-size:12px;color:var(--text2);margin-bottom:16px}
+.breadcrumb span{margin:0 6px}
+
+/* Quick-ref grid */
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.ref-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;overflow:hidden}
+.ref-card h4{font-size:14px;margin-bottom:8px;color:var(--accent);display:flex;align-items:center;gap:6px}
+.ref-card code{font-size:12.5px}
+.ref-card pre{background:var(--bg);border-radius:6px;margin-top:8px}
+
+/* Version badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--accent);color:#fff;margin-left:8px;vertical-align:middle}
+</style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+  <button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
+  <div class="logo">WSL Handbook<span>v2.0</span></div>
+  <div class="search-box">
+    <svg viewBox="0 0 16 16"><path d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Zm-.82 4.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04Z"/></svg>
+    <input type="text" id="searchInput" placeholder="搜索命令、配置、关键词..." oninput="handleSearch(this.value)">
+  </div>
+  <div class="header-actions">
+    <button onclick="toggleTheme()" id="themeBtn">&#9790; 主题</button>
+    <button onclick="showSection('home')">&#127968; 首页</button>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-group">
+    <div class="nav-group-title">入门基础</div>
+    <a class="nav-item active" onclick="showSection('home')">概览</a>
+    <a class="nav-item" onclick="showSection('install')">WSL 安装与配置</a>
+    <a class="nav-item" onclick="showSection('wsl2')">WSL2 深入理解</a>
+    <a class="nav-item" onclick="showSection('terminal')">终端美化配置</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">开发环境</div>
+    <a class="nav-item" onclick="showSection('node')">Node.js 开发</a>
+    <a class="nav-item" onclick="showSection('python')">Python 开发</a>
+    <a class="nav-item" onclick="showSection('golang')">Go 开发</a>
+    <a class="nav-item" onclick="showSection('rust')">Rust 开发</a>
+    <a class="nav-item" onclick="showSection('java')">Java 开发</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">前端技术栈</div>
+    <a class="nav-item" onclick="showSection('react')">React 开发</a>
+    <a class="nav-item" onclick="showSection('vue')">Vue 开发</a>
+    <a class="nav-item" onclick="showSection('nextjs')">Next.js 开发</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">后端技术栈</div>
+    <a class="nav-item" onclick="showSection('express')">Express / Koa</a>
+    <a class="nav-item" onclick="showSection('django')">Django / Flask</a>
+    <a class="nav-item" onclick="showSection('spring')">Spring Boot</a>
+    <a class="nav-item" onclick="showSection('gin')">Gin 框架</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">数据存储</div>
+    <a class="nav-item" onclick="showSection('mysql')">MySQL</a>
+    <a class="nav-item" onclick="showSection('postgres')">PostgreSQL</a>
+    <a class="nav-item" onclick="showSection('mongodb')">MongoDB</a>
+    <a class="nav-item" onclick="showSection('redis')">Redis</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">容器与 DevOps</div>
+    <a class="nav-item" onclick="showSection('docker')">Docker 配置</a>
+    <a class="nav-item" onclick="showSection('k8s')">Kubernetes</a>
+    <a class="nav-item" onclick="showSection('nginx')">Nginx 配置</a>
+    <a class="nav-item" onclick="showSection('ci')">CI/CD 流水线</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">工具与技巧</div>
+    <a class="nav-item" onclick="showSection('git')">Git 完全指南</a>
+    <a class="nav-item" onclick="showSection('ssh')">SSH 远程连接</a>
+    <a class="nav-item" onclick="showSection('network')">网络与端口</a>
+    <a class="nav-item" onclick="showSection('perf')">性能优化</a>
+    <a class="nav-item" onclick="showSection('faq')">常见问题排查</a>
+    <a class="nav-item" onclick="showSection('cheatsheet')">命令速查表</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main" id="main">
+
+<!-- ==================== HOME ==================== -->
+<div class="section active" id="sec-home">
+  <h1>WSL 全栈开发者完全手册</h1>
+  <p style="font-size:16px;color:var(--text2);margin:8px 0 24px">一站式掌握 Windows Subsystem for Linux 下的全栈开发技能，从环境搭建到生产部署。</p>
+
+  <div class="card-grid">
+    <div class="card" onclick="showSection('install')">
+      <h4>&#128268; WSL 安装配置</h4>
+      <p>从零开始安装 WSL2，配置 Linux 发行版，打造完美开发环境。</p>
+    </div>
+    <div class="card" onclick="showSection('node')">
+      <h4>&#9975; Node.js 开发</h4>
+      <p>nvm 版本管理、npm/pnpm 包管理、前后端项目搭建。</p>
+    </div>
+    <div class="card" onclick="showSection('python')">
+      <h4>&#128013; Python 开发</h4>
+      <p>pyenv 管理、虚拟环境、Django/Flask/FastAPI 项目实践。</p>
+    </div>
+    <div class="card" onclick="showSection('docker')">
+      <h4>&#128203; Docker 容器化</h4>
+      <p>Docker Desktop + WSL2 集成，Compose 编排，镜像优化。</p>
+    </div>
+    <div class="card" onclick="showSection('mysql')">
+      <h4>&#128451; 数据库服务</h4>
+      <p>MySQL、PostgreSQL、MongoDB、Redis 在 WSL 中的安装与配置。</p>
+    </div>
+    <div class="card" onclick="showSection('git')">
+      <h4>&#128196; Git 工作流</h4>
+      <p>Git 配置、SSH 密钥、分支策略、Git Flow 最佳实践。</p>
+    </div>
+    <div class="card" onclick="showSection('terminal')">
+      <h4>&#127912; 终端美化</h4>
+      <p>Windows Terminal + Zsh + Oh My Zsh + Starship 主题配置。</p>
+    </div>
+    <div class="card" onclick="showSection('faq')">
+      <h4>&#128269; 问题排查</h4>
+      <p>WSL 常见错误、网络问题、文件权限、性能瓶颈解决方案。</p>
+    </div>
+  </div>
+
+  <h2>快速开始</h2>
+  <div class="steps">
+    <div class="step">
+      <h4>启用 WSL 功能</h4>
+      <p>以管理员身份打开 PowerShell，执行安装命令。</p>
+    </div>
+    <div class="step">
+      <h4>安装 Linux 发行版</h4>
+      <p>推荐 Ubuntu 22.04 LTS 或 Ubuntu 24.04 LTS。</p>
+    </div>
+    <div class="step">
+      <h4>配置开发环境</h4>
+      <p>安装 Git、Node.js、Python、Docker 等工具链。</p>
+    </div>
+    <div class="step">
+      <h4>安装 VS Code + Remote WSL</h4>
+      <p>实现 Windows 编辑器与 Linux 环境的无缝集成。</p>
+    </div>
+  </div>
+
+  <h2>WSL 版本对比</h2>
+  <table>
+    <tr><th>特性</th><th>WSL1</th><th>WSL2</th></tr>
+    <tr><td>架构</td><td>兼容层翻译</td><td>完整 Linux 内核（轻量 VM）</td></tr>
+    <tr><td>系统调用兼容性</td><td>部分</td><td>完全</td></tr>
+    <tr><td>文件性能（Linux 文件系统）</td><td>较慢</td><td>原生速度</td></tr>
+    <tr><td>文件性能（跨文件系统）</td><td>较快</td><td>较慢</td></tr>
+    <tr><td>Docker 支持</td><td>不支持</td><td>原生支持</td></tr>
+    <tr><td>内核定制</td><td>不支持</td><td>支持</td></tr>
+    <tr><td>systemd 支持</td><td>不支持</td><td>支持 (22.04+)</td></tr>
+    <tr><td>GPU 计算</td><td>不支持</td><td>支持</td></tr>
+  </table>
+</div>
+
+<!-- ==================== INSTALL ==================== -->
+<div class="section" id="sec-install">
+  <h1>WSL 安装与配置</h1>
+  <p>从零开始搭建 WSL2 开发环境，包含完整的安装步骤和推荐配置。</p>
+
+  <h2>系统要求</h2>
+  <ul>
+    <li>Windows 10 版本 2004+ (Build 19041+) 或 Windows 11</li>
+    <li>需要启用虚拟化（BIOS 中开启 VT-x / AMD-V）</li>
+    <li>建议至少 8GB 内存（WSL2 使用动态内存分配）</li>
+  </ul>
+
+  <h2>方式一：一键安装（推荐）</h2>
+  <p>以<strong>管理员身份</strong>打开 PowerShell，执行：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>wsl --install</code></pre>
+  </div>
+  <p>默认安装 Ubuntu。如需指定发行版：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 查看可用发行版
+wsl --list --online
+
+# 安装指定发行版
+wsl --install -d Ubuntu-24.04
+wsl --install -d Debian
+wsl --install -d openSUSE-Tumbleweed</code></pre>
+  </div>
+
+  <h2>方式二：手动分步安装</h2>
+  <div class="steps">
+    <div class="step">
+      <h4>启用 WSL 功能</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="lang">PowerShell (管理员)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        <pre><code>dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <h4>启用虚拟机平台</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="lang">PowerShell (管理员)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        <pre><code>dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <h4>重启电脑后设置 WSL2 为默认版本</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        <pre><code>wsl --set-default-version 2</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <h4>从 Microsoft Store 安装 Ubuntu</h4>
+      <p>打开 Microsoft Store，搜索 Ubuntu 24.04 并安装。</p>
+    </div>
+  </div>
+
+  <h2>安装后初始配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 更新系统包
+sudo apt update && sudo apt upgrade -y
+
+# 安装常用工具
+sudo apt install -y build-essential curl wget git vim unzip \
+  software-properties-common apt-transport-https ca-certificates \
+  gnupg lsb-release jq htop tree
+
+# 配置时区
+sudo timedatectl set-timezone Asia/Shanghai
+
+# 设置 Windows Git 与 WSL Git 的换行符处理
+git config --global core.autocrlf false</code></pre>
+  </div>
+
+  <h2>WSL 全局配置 (.wslconfig)</h2>
+  <p>在 Windows 用户目录下创建 <code>C:\Users\&lt;用户名&gt;\.wslconfig</code>：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">INI (.wslconfig)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>[wsl2]
+# 分配给 WSL2 的内存（默认 50% 物理内存）
+memory=8GB
+
+# 分配的处理器核心数
+processors=4
+
+# 交换文件大小
+swap=4GB
+
+# 交换文件存储路径
+swapFile=D:\\wsl\\swap.vhdx
+
+# WSL2 虚拟磁盘存储路径（释放 C 盘空间）
+vhdx=D:\\wsl\\ext4.vhdx
+
+# 自定义 Linux 内核路径（可选）
+# kernel=C:\\path\\to\\kernel
+
+# 启用 localhost 转发（默认 true）
+localhostForwarding=true
+
+# 嵌套虚拟化（运行 Android 模拟器等）
+nestedVirtualization=true
+
+# 显存限制
+# vmIdleTimeout=60000
+
+[experimental]
+# 自动回收内存
+autoMemoryReclaim=gradual
+# sparse VHD（自动压缩磁盘）
+sparseVhd=true</code></pre>
+  </div>
+
+  <h2>WSL 发行版配置 (wsl.conf)</h2>
+  <p>在 WSL 内的 <code>/etc/wsl.conf</code> 中配置：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">INI (wsl.conf)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>[boot]
+systemd=true
+
+[automount]
+enabled=true
+options="metadata,umask=22,fmask=11"
+mountFsTab=true
+
+[network]
+generateResolvConf=true
+hostname=wsl-dev
+
+[interop]
+enabled=true
+appendWindowsPath=true
+
+[user]
+default=your_username</code></pre>
+  </div>
+  <div class="alert info">修改 .wslconfig 或 wsl.conf 后，需要在 PowerShell 中执行 <code>wsl --shutdown</code> 重启 WSL 才能生效。</div>
+
+  <h2>常用 WSL 管理命令</h2>
+  <table>
+    <tr><th>命令</th><th>说明</th></tr>
+    <tr><td><code>wsl --list --verbose</code></td><td>查看已安装的发行版及 WSL 版本</td></tr>
+    <tr><td><code>wsl --set-version &lt;distro&gt; 2</code></td><td>将发行版转换为 WSL2</td></tr>
+    <tr><td><code>wsl --set-default &lt;distro&gt;</code></td><td>设置默认发行版</td></tr>
+    <tr><td><code>wsl --shutdown</code></td><td>关闭所有 WSL 实例</td></tr>
+    <tr><td><code>wsl --terminate &lt;distro&gt;</code></td><td>终止指定发行版</td></tr>
+    <tr><td><code>wsl --export &lt;distro&gt; backup.tar</code></td><td>导出发行版备份</td></tr>
+    <tr><td><code>wsl --import &lt;name&gt; &lt;path&gt; backup.tar</code></td><td>导入发行版备份</td></tr>
+    <tr><td><code>wsl --update</code></td><td>更新 WSL 内核</td></tr>
+  </table>
+</div>
+
+<!-- ==================== WSL2 ==================== -->
+<div class="section" id="sec-wsl2">
+  <h1>WSL2 深入理解</h1>
+  <p>理解 WSL2 的架构原理，帮助你更好地优化开发环境。</p>
+
+  <h2>架构概述</h2>
+  <p>WSL2 基于 Hyper-V 轻量级虚拟机运行真实的 Linux 内核，提供完整的系统调用兼容性。与传统 VM 不同，WSL2 的启动时间约 1-2 秒，内存占用动态调整。</p>
+
+  <h2>文件系统架构</h2>
+  <div class="alert warn">核心原则：尽量在 Linux 文件系统中工作，避免频繁跨文件系统操作。</div>
+
+  <table>
+    <tr><th>路径</th><th>说明</th><th>性能</th></tr>
+    <tr><td><code>/home/user/</code></td><td>WSL 原生 ext4 文件系统</td><td><span class="tag green">原生速度</span></td></tr>
+    <tr><td><code>/mnt/c/</code></td><td>Windows C 盘挂载</td><td><span class="tag orange">较慢 (9p 协议)</span></td></tr>
+    <tr><td><code>/mnt/d/</code></td><td>Windows D 盘挂载</td><td><span class="tag orange">较慢 (9p 协议)</span></td></tr>
+  </table>
+
+  <p>Windows 路径访问 WSL 文件：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Path</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>\\wsl$\Ubuntu-24.04\home\username\projects
+\\wsl.localhost\Ubuntu-24.04\home\username\projects</code></pre>
+  </div>
+
+  <h2>内存管理</h2>
+  <p>WSL2 使用动态内存分配，但默认不会自动回收。配置自动回收：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">INI (.wslconfig)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>[experimental]
+# gradual: 空闲时逐步回收 | dropCache: 立即回收 | disabled: 不回收
+autoMemoryReclaim=gradual</code></pre>
+  </div>
+  <p>手动回收内存：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 清理页面缓存
+sudo sh -c "echo 3 > /proc/sys/vm/drop_caches"
+
+# 或者直接在 PowerShell 中重启 WSL
+# wsl --shutdown</code></pre>
+  </div>
+
+  <h2>systemd 支持</h2>
+  <p>Ubuntu 22.04+ 可启用 systemd，获得完整的服务管理能力：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 编辑 /etc/wsl.conf
+[boot]
+systemd=true
+
+# 重启 WSL 后验证
+systemctl list-unit-files --type=service
+systemctl status</code></pre>
+  </div>
+</div>
+
+<!-- ==================== TERMINAL ==================== -->
+<div class="section" id="sec-terminal">
+  <h1>终端美化配置</h1>
+  <p>打造高效美观的终端环境，提升开发体验和工作效率。</p>
+
+  <h2>Windows Terminal 配置</h2>
+  <p>从 Microsoft Store 安装 Windows Terminal，在设置中添加 WSL 配置：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">JSON (settings.json)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>{
+  "profiles": {
+    "defaults": {
+      "font": {
+        "face": "JetBrainsMono Nerd Font",
+        "size": 13
+      },
+      "opacity": 95,
+      "useAcrylic": true
+    },
+    "list": [
+      {
+        "name": "Ubuntu",
+        "commandline": "wsl.exe -d Ubuntu-24.04",
+        "startingDirectory": "//wsl$/Ubuntu-24.04/home/username",
+        "icon": "ms-appx:///ProfileIcons/{9acb9455-ca41-5af7-950f-6bca1bc9722f}.png",
+        "colorScheme": "One Half Dark"
+      }
+    ]
+  },
+  "schemes": [
+    {
+      "name": "One Half Dark",
+      "background": "#282C34",
+      "foreground": "#ABB2BF"
+    }
+  ]
+}</code></pre>
+  </div>
+
+  <h2>Zsh + Oh My Zsh</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装 Zsh
+sudo apt install -y zsh
+
+# 安装 Oh My Zsh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+
+# 安装插件
+git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+git clone https://github.com/zsh-users/zsh-syntax-highlighting ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+git clone https://github.com/zsh-users/zsh-completions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-completions</code></pre>
+  </div>
+
+  <p>编辑 <code>~/.zshrc</code> 启用插件：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash (.zshrc)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>ZSH_THEME="robbyrussell"
+
+plugins=(
+  git
+  docker
+  docker-compose
+  node
+  npm
+  yarn
+  python
+  pip
+  golang
+  rust
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+  zsh-completions
+  z
+  sudo
+  extract
+  web-search
+)</code></pre>
+  </div>
+
+  <h2>Starship Prompt（推荐）</h2>
+  <p>Starship 是跨平台、高性能的终端提示符：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装
+curl -sS https://starship.rs/install.sh | sh
+
+# 添加到 .zshrc 末尾
+echo 'eval "$(starship init zsh)"' >> ~/.zshrc</code></pre>
+  </div>
+  <p>创建 <code>~/.config/starship.toml</code>：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TOML</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>format = """
+$directory\
+$git_branch\
+$git_status\
+$nodejs\
+$python\
+$golang\
+$rust\
+$docker_context\
+$line_break\
+$character"""
+
+[directory]
+truncation_length = 4
+style = "bold cyan"
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+
+[git_status]
+style = "bold red"
+
+[nodejs]
+symbol = " "
+format = "via [$symbol($version)]($style) "
+
+[python]
+symbol = " "
+format = "via [$symbol($version)]($style) "
+
+[golang]
+symbol = " "
+format = "via [$symbol($version)]($style) "
+
+[rust]
+symbol = " "
+format = "via [$symbol($version)]($style) "</code></pre>
+  </div>
+</div>
+
+<!-- ==================== NODE ==================== -->
+<div class="section" id="sec-node">
+  <h1>Node.js 开发</h1>
+  <p>在 WSL2 中搭建专业的 Node.js 开发环境。</p>
+
+  <h2>使用 nvm 管理 Node.js 版本</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装 nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+source ~/.zshrc
+
+# 安装 Node.js LTS
+nvm install --lts
+nvm use --lts
+
+# 安装指定版本
+nvm install 20
+nvm install 22
+nvm alias default 22
+
+# 查看已安装版本
+nvm ls</code></pre>
+  </div>
+
+  <h2>包管理器</h2>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this, 'node-pkg')">pnpm</div>
+    <div class="tab" onclick="switchTab(this, 'node-pkg')">npm</div>
+    <div class="tab" onclick="switchTab(this, 'node-pkg')">yarn</div>
+  </div>
+  <div class="tab-content active" data-group="node-pkg">
+    <div class="code-block">
+      <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <pre><code># 安装 pnpm（推荐，速度快、节省磁盘）
+corepack enable
+corepack prepare pnpm@latest --activate
+
+# 或通过 npm 安装
+npm install -g pnpm
+
+# 常用命令
+pnpm init
+pnpm install
+pnpm add express
+pnpm add -D typescript @types/node
+pnpm remove express
+pnpm dlx create-react-app my-app  # 类似 npx</code></pre>
+    </div>
+  </div>
+  <div class="tab-content" data-group="node-pkg">
+    <div class="code-block">
+      <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <pre><code># npm 是 Node.js 自带的包管理器
+npm init -y
+npm install
+npm install express
+npm install -D typescript
+npm uninstall express
+npm run build
+npm run dev
+
+# 使用 npx 运行一次性命令
+npx create-next-app@latest my-app</code></pre>
+    </div>
+  </div>
+  <div class="tab-content" data-group="node-pkg">
+    <div class="code-block">
+      <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <pre><code># 启用 corepack 使用 Yarn
+corepack enable
+yarn init -y
+yarn install
+yarn add express
+yarn add -D typescript
+yarn run dev</code></pre>
+    </div>
+  </div>
+
+  <h2>项目模板快速创建</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># Next.js
+npx create-next-app@latest my-app --typescript --tailwind --app
+
+# Vite + React
+npm create vite@latest my-app -- --template react-ts
+
+# Vite + Vue
+npm create vite@latest my-app -- --template vue-ts
+
+# Express 后端
+npx express-generator --no-view my-api
+
+# NestJS
+npx @nestjs/cli new my-app</code></pre>
+  </div>
+
+  <h2>TypeScript 配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">JSON (tsconfig.json)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "declaration": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}</code></pre>
+  </div>
+
+  <h2>调试配置 (VS Code)</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">JSON (.vscode/launch.json)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug TypeScript",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--loader", "ts-node/esm"],
+      "program": "${workspaceFolder}/src/index.ts",
+      "skipFiles": ["<node_internals>/**"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug Jest Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/.bin/jest",
+      "args": ["--runInBand", "--no-cache"],
+      "console": "integratedTerminal"
+    }
+  ]
+}</code></pre>
+  </div>
+</div>
+
+<!-- ==================== PYTHON ==================== -->
+<div class="section" id="sec-python">
+  <h1>Python 开发</h1>
+  <p>在 WSL2 中搭建专业 Python 开发环境。</p>
+
+  <h2>使用 pyenv 管理 Python 版本</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装依赖
+sudo apt install -y make build-essential libssl-dev zlib1g-dev \
+  libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm \
+  libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev \
+  libffi-dev liblzma-dev
+
+# 安装 pyenv
+curl https://pyenv.run | bash
+
+# 添加到 ~/.zshrc
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init -)"
+eval "$(pyenv virtualenv-init -)"
+
+# 安装 Python
+pyenv install 3.12
+pyenv install 3.11
+pyenv global 3.12
+pyenv local 3.11  # 项目级设置</code></pre>
+  </div>
+
+  <h2>虚拟环境管理</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 方式一：venv（内置）
+python -m venv .venv
+source .venv/bin/activate
+deactivate
+
+# 方式二：poetry（推荐，依赖管理更强大）
+curl -sSL https://install.python-poetry.org | python3 -
+poetry init
+poetry add fastapi uvicorn sqlalchemy
+poetry add -D pytest black ruff mypy
+poetry install
+poetry shell
+
+# 方式三：uv（超快，Rust 编写）
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv venv
+uv pip install fastapi uvicorn</code></pre>
+  </div>
+
+  <h2>代码质量工具</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># Ruff（超快的 linter + formatter，替代 flake8/black/isort）
+pip install ruff
+ruff check . --fix
+ruff format .
+
+# mypy 类型检查
+pip install mypy
+mypy src/
+
+# pytest 测试
+pip install pytest pytest-cov pytest-asyncio
+pytest --cov=src --cov-report=html</code></pre>
+  </div>
+
+  <h2>FastAPI 项目示例</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 创建项目
+mkdir my-api && cd my-api
+python -m venv .venv && source .venv/bin/activate
+pip install fastapi uvicorn[standard] sqlalchemy alembic
+
+# 项目结构
+my-api/
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── models/
+│   ├── schemas/
+│   ├── routers/
+│   └── core/
+├── tests/
+├── alembic/
+├── pyproject.toml
+└── .env</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Python (app/main.py)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from app.routers import users, items
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # startup
+    yield
+    # shutdown
+
+app = FastAPI(title="My API", version="1.0.0", lifespan=lifespan)
+app.include_router(users.router, prefix="/api/users", tags=["users"])
+app.include_router(items.router, prefix="/api/items", tags=["items"])
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 启动开发服务器
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# 访问 API 文档
+# http://localhost:8000/docs    (Swagger UI)
+# http://localhost:8000/redoc   (ReDoc)</code></pre>
+  </div>
+</div>
+
+<!-- ==================== GOLANG ==================== -->
+<div class="section" id="sec-golang">
+  <h1>Go 开发</h1>
+  <p>在 WSL2 中搭建 Go 语言开发环境。</p>
+
+  <h2>安装 Go</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 方式一：官方安装
+wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
+sudo rm -rf /usr/local/go
+sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
+
+# 添加到 ~/.zshrc
+export PATH=$PATH:/usr/local/go/bin
+export GOPATH=$HOME/go
+export PATH=$PATH:$GOPATH/bin
+
+# 方式二：使用 goenv
+git clone https://github.com/go-nv/goenv.git ~/.goenv
+export GOENV_ROOT="$HOME/.goenv"
+export PATH="$GOENV_ROOT/bin:$PATH"
+eval "$(goenv init -)"
+goenv install 1.23.4
+goenv global 1.23.4</code></pre>
+  </div>
+
+  <h2>Go Modules 配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 配置代理（国内加速）
+go env -w GOPROXY=https://goproxy.cn,direct
+go env -w GONOSUMDB=*
+go env -w GOFLAGS=-mod=mod
+
+# 创建项目
+mkdir my-service && cd my-service
+go mod init github.com/username/my-service
+
+# 添加依赖
+go get github.com/gin-gonic/gin
+go get gorm.io/gorm
+go get github.com/spf13/viper
+
+# 整理依赖
+go mod tidy</code></pre>
+  </div>
+
+  <h2>Gin 框架项目模板</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Go (main.go)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>package main
+
+import (
+    "github.com/gin-gonic/gin"
+    "net/http"
+)
+
+func main() {
+    r := gin.Default()
+
+    r.GET("/health", func(c *gin.Context) {
+        c.JSON(http.StatusOK, gin.H{"status": "ok"})
+    })
+
+    api := r.Group("/api")
+    {
+        api.GET("/users", listUsers)
+        api.POST("/users", createUser)
+    }
+
+    r.Run(":8080")
+}</code></pre>
+  </div>
+</div>
+
+<!-- ==================== RUST ==================== -->
+<div class="section" id="sec-rust">
+  <h1>Rust 开发</h1>
+  <p>在 WSL2 中搭建 Rust 开发环境。</p>
+
+  <h2>安装 Rust</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装 rustup
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source ~/.zshrc
+
+# 安装常用组件
+rustup component add clippy rustfmt rust-analyzer
+
+# 安装常用工具
+cargo install cargo-watch cargo-edit cargo-expand
+cargo install tokio --features full</code></pre>
+  </div>
+
+  <h2>Cargo 配置</h2>
+  <p>编辑 <code>~/.cargo/config.toml</code>：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TOML</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>[net]
+# 国内镜像加速
+git-fetch-with-cli = true
+
+[source.crates-io]
+replace-with = "ustc"
+
+[source.ustc]
+registry = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
+
+[build]
+# 使用 mold 链接器加速编译
+# rustflags = ["-C", "link-arg=-fuse-ld=mold"]</code></pre>
+  </div>
+
+  <h2>常用开发命令</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 创建项目
+cargo new my-app          # 二进制项目
+cargo new my-lib --lib    # 库项目
+
+# 开发
+cargo build               # 编译
+cargo build --release     # 优化编译
+cargo run                 # 编译并运行
+cargo test                # 运行测试
+cargo clippy              # 代码检查
+cargo fmt                 # 格式化
+
+# 热重载开发
+cargo watch -x run</code></pre>
+  </div>
+</div>
+
+<!-- ==================== JAVA ==================== -->
+<div class="section" id="sec-java">
+  <h1>Java 开发</h1>
+  <p>在 WSL2 中搭建 Java 开发环境。</p>
+
+  <h2>SDKMAN 安装管理</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装 SDKMAN
+curl -s "https://get.sdkman.io" | bash
+source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# 安装 JDK
+sdk list java
+sdk install java 21.0.1-tem    # Eclipse Temurin
+sdk install java 17.0.9-tem    # LTS 版本
+sdk default java 21.0.1-tem
+
+# 安装构建工具
+sdk install maven
+sdk install gradle
+sdk install springboot</code></pre>
+  </div>
+
+  <h2>Spring Boot 快速开始</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 使用 Spring Initializr
+curl https://start.spring.io/starter.zip \
+  -d type=maven-project \
+  -d language=java \
+  -d bootVersion=3.2.1 \
+  -d baseDir=my-app \
+  -d packageName=com.example.app \
+  -d dependencies=web,data-jpa,postgresql,lombok,validation \
+  -o my-app.zip
+
+unzip my-app.zip && cd my-app
+./mvnw spring-boot:run</code></pre>
+  </div>
+</div>
+
+<!-- ==================== REACT ==================== -->
+<div class="section" id="sec-react">
+  <h1>React 开发</h1>
+  <p>在 WSL2 中进行 React 前端开发。</p>
+
+  <h2>项目创建</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># Vite + React + TypeScript（推荐）
+npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install
+
+# 添加常用依赖
+npm install react-router-dom axios zustand
+npm install -D tailwindcss @tailwindcss/vite
+
+# 启动开发服务器
+npm run dev</code></pre>
+  </div>
+
+  <h2>Tailwind CSS v4 配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">CSS (src/index.css)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>@import "tailwindcss";
+
+/* 自定义主题变量 */
+@theme {
+  --color-primary: #3b82f6;
+  --color-secondary: #8b5cf6;
+}</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TypeScript (vite.config.ts)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: {
+    host: '0.0.0.0',  // 允许 Windows 访问
+    port: 5173,
+  },
+  resolve: {
+    alias: { '@': '/src' }
+  }
+})</code></pre>
+  </div>
+
+  <h2>状态管理 (Zustand)</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TypeScript (stores/useAuth.ts)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+interface AuthState {
+  user: User | null
+  token: string | null
+  login: (credentials: LoginCredentials) => Promise<void>
+  logout: () => void
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      token: null,
+      login: async (credentials) => {
+        const { user, token } = await authApi.login(credentials)
+        set({ user, token })
+      },
+      logout: () => set({ user: null, token: null }),
+    }),
+    { name: 'auth-storage' }
+  )
+)</code></pre>
+  </div>
+</div>
+
+<!-- ==================== VUE ==================== -->
+<div class="section" id="sec-vue">
+  <h1>Vue 开发</h1>
+  <p>在 WSL2 中进行 Vue 3 前端开发。</p>
+
+  <h2>项目创建</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 使用 create-vue
+npm create vue@latest my-app
+# 选择：TypeScript, Router, Pinia, ESLint, Prettier
+
+cd my-app
+npm install
+
+# 添加 UI 框架
+npm install element-plus
+npm install -D unplugin-vue-components unplugin-auto-import
+
+# 启动
+npm run dev</code></pre>
+  </div>
+
+  <h2>项目结构</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">目录结构</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>my-app/
+├── src/
+│   ├── assets/          # 静态资源
+│   ├── components/      # 通用组件
+│   ├── composables/     # 组合式函数
+│   ├── layouts/         # 布局组件
+│   ├── router/          # 路由配置
+│   ├── stores/          # Pinia 状态管理
+│   ├── views/           # 页面组件
+│   ├── utils/           # 工具函数
+│   ├── api/             # API 请求
+│   ├── types/           # TypeScript 类型
+│   ├── App.vue
+│   └── main.ts
+├── public/
+├── env.d.ts
+├── vite.config.ts
+└── tsconfig.json</code></pre>
+  </div>
+
+  <h2>Pinia 状态管理</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TypeScript (stores/counter.ts)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+
+export const useCounterStore = defineStore('counter', () => {
+  const count = ref(0)
+  const doubleCount = computed(() => count.value * 2)
+
+  function increment() {
+    count.value++
+  }
+
+  return { count, doubleCount, increment }
+})</code></pre>
+  </div>
+</div>
+
+<!-- ==================== NEXTJS ==================== -->
+<div class="section" id="sec-nextjs">
+  <h1>Next.js 开发</h1>
+  <p>在 WSL2 中进行 Next.js 全栈开发。</p>
+
+  <h2>项目创建</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>npx create-next-app@latest my-app \
+  --typescript --tailwind --app \
+  --src-dir --import-alias "@/*"
+
+cd my-app
+npm install</code></pre>
+  </div>
+
+  <h2>App Router 核心概念</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">目录结构</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>src/app/
+├── layout.tsx          # 根布局
+├── page.tsx            # 首页 (/)
+├── loading.tsx         # 全局 loading UI
+├── error.tsx           # 全局错误 UI
+├── not-found.tsx       # 404 页面
+├── globals.css
+├── dashboard/
+│   ├── layout.tsx      # 嵌套布局
+│   ├── page.tsx        # /dashboard
+│   └── settings/
+│       └── page.tsx    # /dashboard/settings
+├── api/
+│   └── users/
+│       └── route.ts    # API 路由 (/api/users)
+└── (auth)/             # 路由组（不影响 URL）
+    ├── login/
+    │   └── page.tsx
+    └── register/
+        └── page.tsx</code></pre>
+  </div>
+
+  <h2>Server Components vs Client Components</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TypeScript (app/page.tsx - Server Component)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>// Server Component（默认）- 可直接访问数据库
+import { db } from '@/lib/db'
+
+export default async function UsersPage() {
+  const users = await db.user.findMany()
+
+  return (
+    &lt;div&gt;
+      {users.map(user =&gt; (
+        &lt;div key={user.id}&gt;{user.name}&lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  )
+}</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TypeScript (components/SearchBar.tsx - Client Component)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>'use client'  // 必须标记
+
+import { useState } from 'react'
+
+export function SearchBar() {
+  const [query, setQuery] = useState('')
+  return (
+    &lt;input
+      value={query}
+      onChange={(e) =&gt; setQuery(e.target.value)}
+      placeholder="搜索..."
+    /&gt;
+  )
+}</code></pre>
+  </div>
+</div>
+
+<!-- ==================== EXPRESS ==================== -->
+<div class="section" id="sec-express">
+  <h1>Express / Koa 后端开发</h1>
+  <p>在 WSL2 中使用 Node.js 构建后端 API 服务。</p>
+
+  <h2>Express 项目搭建</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>mkdir my-api && cd my-api
+pnpm init
+pnpm add express cors helmet morgan compression
+pnpm add -D typescript @types/express @types/node tsx nodemon</code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="lang">TypeScript (src/index.ts)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import morgan from 'morgan'
+import compression from 'compression'
+
+const app = express()
+
+// 中间件
+app.use(helmet())
+app.use(cors({ origin: 'http://localhost:5173' }))
+app.use(compression())
+app.use(morgan('dev'))
+app.use(express.json({ limit: '10mb' }))
+
+// 路由
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() })
+})
+
+// 错误处理
+app.use((err, req, res, next) => {
+  console.error(err.stack)
+  res.status(err.status || 500).json({
+    error: err.message || 'Internal Server Error'
+  })
+})
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://localhost:${PORT}`)
+})</code></pre>
+  </div>
+
+  <h2>项目结构</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">目录结构</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>my-api/
+├── src/
+│   ├── index.ts              # 入口
+│   ├── app.ts                # Express 配置
+│   ├── routes/               # 路由定义
+│   │   ├── index.ts
+│   │   └── users.ts
+│   ├── controllers/          # 控制器
+│   ├── services/             # 业务逻辑
+│   ├── models/               # 数据模型
+│   ├── middlewares/           # 中间件
+│   ├── utils/                # 工具函数
+│   └── config/               # 配置
+├── tests/
+├── .env
+├── package.json
+└── tsconfig.json</code></pre>
+  </div>
+</div>
+
+<!-- ==================== DJANGO ==================== -->
+<div class="section" id="sec-django">
+  <h1>Django / Flask 开发</h1>
+  <p>在 WSL2 中进行 Python Web 后端开发。</p>
+
+  <h2>Django 项目</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 创建项目
+pip install django djangorestframework django-cors-headers
+django-admin startproject mysite
+cd mysite
+python manage.py startapp api
+
+# 数据库迁移
+python manage.py makemigrations
+python manage.py migrate
+
+# 创建超级用户
+python manage.py createsuperuser
+
+# 运行开发服务器
+python manage.py runserver 0.0.0.0:8000</code></pre>
+  </div>
+
+  <h2>Django REST Framework 配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Python (settings.py)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>INSTALLED_APPS = [
+    ...
+    'rest_framework',
+    'corsheaders',
+    'api',
+]
+
+MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    ...
+]
+
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:5173',
+    'http://localhost:3000',
+]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.JWTAuthentication',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+}</code></pre>
+  </div>
+</div>
+
+<!-- ==================== SPRING ==================== -->
+<div class="section" id="sec-spring">
+  <h1>Spring Boot 开发</h1>
+  <p>在 WSL2 中进行 Java Spring Boot 后端开发。</p>
+
+  <h2>项目结构</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">目录结构</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>src/main/java/com/example/app/
+├── AppApplication.java
+├── controller/         # REST 控制器
+│   └── UserController.java
+├── service/            # 业务逻辑
+│   └── UserService.java
+├── repository/         # 数据访问
+│   └── UserRepository.java
+├── model/              # 实体类
+│   └── User.java
+├── dto/                # 数据传输对象
+│   └── UserDTO.java
+├── config/             # 配置类
+│   └── SecurityConfig.java
+└── exception/          # 异常处理
+    └── GlobalExceptionHandler.java</code></pre>
+  </div>
+
+  <h2>常用注解</h2>
+  <table>
+    <tr><th>注解</th><th>说明</th></tr>
+    <tr><td><code>@RestController</code></td><td>RESTful 控制器</td></tr>
+    <tr><td><code>@RequestMapping("/api")</code></td><td>路由映射</td></tr>
+    <tr><td><code>@GetMapping / @PostMapping</code></td><td>HTTP 方法映射</td></tr>
+    <tr><td><code>@RequestBody</code></td><td>请求体绑定</td></tr>
+    <tr><td><code>@PathVariable</code></td><td>URL 路径参数</td></tr>
+    <tr><td><code>@RequestParam</code></td><td>查询参数</td></tr>
+    <tr><td><code>@Service / @Repository</code></td><td>组件注册</td></tr>
+    <tr><td><code>@Transactional</code></td><td>事务管理</td></tr>
+  </table>
+</div>
+
+<!-- ==================== GIN ==================== -->
+<div class="section" id="sec-gin">
+  <h1>Gin 框架开发</h1>
+  <p>在 WSL2 中使用 Go Gin 框架构建高性能 API。</p>
+
+  <h2>项目结构</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">目录结构</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>my-service/
+├── cmd/
+│   └── server/
+│       └── main.go
+├── internal/
+│   ├── handler/          # HTTP 处理器
+│   ├── service/          # 业务逻辑
+│   ├── repository/       # 数据访问
+│   ├── model/            # 数据模型
+│   ├── middleware/        # 中间件
+│   └── config/           # 配置
+├── pkg/                  # 公共包
+├── migrations/           # 数据库迁移
+├── go.mod
+└── go.sum</code></pre>
+  </div>
+
+  <h2>完整示例</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Go (internal/handler/user.go)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>package handler
+
+import (
+    "net/http"
+    "github.com/gin-gonic/gin"
+)
+
+type UserHandler struct {
+    svc service.UserService
+}
+
+func (h *UserHandler) List(c *gin.Context) {
+    users, err := h.svc.List(c.Request.Context())
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    c.JSON(http.StatusOK, gin.H{"data": users})
+}
+
+func (h *UserHandler) Create(c *gin.Context) {
+    var req CreateUserRequest
+    if err := c.ShouldBindJSON(&req); err != nil {
+        c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+        return
+    }
+    user, err := h.svc.Create(c.Request.Context(), &req)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    c.JSON(http.StatusCreated, gin.H{"data": user})
+}</code></pre>
+  </div>
+</div>
+
+<!-- ==================== MYSQL ==================== -->
+<div class="section" id="sec-mysql">
+  <h1>MySQL</h1>
+  <p>在 WSL2 中安装和配置 MySQL 数据库。</p>
+
+  <h2>安装</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装 MySQL
+sudo apt update
+sudo apt install -y mysql-server mysql-client
+
+# 启动服务（systemd）
+sudo systemctl start mysql
+sudo systemctl enable mysql
+
+# 安全配置
+sudo mysql_secure_installation
+
+# 登录
+sudo mysql -u root -p</code></pre>
+  </div>
+
+  <h2>基本操作</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>-- 创建数据库和用户
+CREATE DATABASE myapp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'appuser'@'localhost' IDENTIFIED BY 'strong_password';
+GRANT ALL PRIVILEGES ON myapp.* TO 'appuser'@'localhost';
+FLUSH PRIVILEGES;
+
+-- 使用数据库
+USE myapp;
+
+-- 创建表
+CREATE TABLE users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;</code></pre>
+  </div>
+
+  <h2>Docker 运行 MySQL（推荐）</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>docker run -d \
+  --name mysql-dev \
+  -e MYSQL_ROOT_PASSWORD=rootpass \
+  -e MYSQL_DATABASE=myapp \
+  -e MYSQL_USER=appuser \
+  -e MYSQL_PASSWORD=apppass \
+  -p 3306:3306 \
+  -v mysql-data:/var/lib/mysql \
+  mysql:8.0 \
+  --default-authentication-plugin=mysql_native_password \
+  --character-set-server=utf8mb4 \
+  --collation-server=utf8mb4_unicode_ci</code></pre>
+  </div>
+
+  <h2>备份与恢复</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 备份
+mysqldump -u root -p --all-databases > backup.sql
+mysqldump -u root -p myapp > myapp_backup.sql
+
+# 恢复
+mysql -u root -p < backup.sql
+mysql -u root -p myapp < myapp_backup.sql</code></pre>
+  </div>
+</div>
+
+<!-- ==================== POSTGRES ==================== -->
+<div class="section" id="sec-postgres">
+  <h1>PostgreSQL</h1>
+  <p>在 WSL2 中安装和配置 PostgreSQL 数据库。</p>
+
+  <h2>安装</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装
+sudo apt install -y postgresql postgresql-contrib
+
+# 启动
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+
+# 切换到 postgres 用户
+sudo -u postgres psql</code></pre>
+  </div>
+
+  <h2>基本操作</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">SQL (psql)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>-- 创建数据库和用户
+CREATE DATABASE myapp;
+CREATE USER appuser WITH ENCRYPTED PASSWORD 'strong_password';
+GRANT ALL PRIVILEGES ON DATABASE myapp TO appuser;
+\c myapp
+GRANT ALL ON SCHEMA public TO appuser;
+
+-- 常用 psql 命令
+\l              -- 列出数据库
+\c myapp        -- 切换数据库
+\dt             -- 列出表
+\d users        -- 查看表结构
+\q              -- 退出</code></pre>
+  </div>
+
+  <h2>Docker 运行 PostgreSQL</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>docker run -d \
+  --name postgres-dev \
+  -e POSTGRES_DB=myapp \
+  -e POSTGRES_USER=appuser \
+  -e POSTGRES_PASSWORD=apppass \
+  -p 5432:5432 \
+  -v postgres-data:/var/lib/postgresql/data \
+  postgres:16-alpine</code></pre>
+  </div>
+</div>
+
+<!-- ==================== MONGODB ==================== -->
+<div class="section" id="sec-mongodb">
+  <h1>MongoDB</h1>
+  <p>在 WSL2 中安装和配置 MongoDB。</p>
+
+  <h2>安装</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 导入公钥
+curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc | \
+  sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+
+# 添加源
+echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] \
+  https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" | \
+  sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+
+# 安装
+sudo apt update
+sudo apt install -y mongodb-org
+
+# 启动
+sudo systemctl start mongod
+sudo systemctl enable mongod</code></pre>
+  </div>
+
+  <h2>Docker 运行 MongoDB</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>docker run -d \
+  --name mongo-dev \
+  -e MONGO_INITDB_ROOT_USERNAME=admin \
+  -e MONGO_INITDB_ROOT_PASSWORD=adminpass \
+  -p 27017:27017 \
+  -v mongo-data:/data/db \
+  mongo:7</code></pre>
+  </div>
+
+  <h2>MongoDB Shell 常用命令</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">JavaScript (mongosh)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>// 切换数据库
+use myapp
+
+// 插入文档
+db.users.insertOne({ name: "Alice", email: "alice@example.com" })
+db.users.insertMany([{ name: "Bob" }, { name: "Charlie" }])
+
+// 查询
+db.users.find({ age: { $gte: 18 } }).sort({ name: 1 }).limit(10)
+db.users.findOne({ email: "alice@example.com" })
+
+// 更新
+db.users.updateOne({ name: "Alice" }, { $set: { age: 30 } })
+
+// 删除
+db.users.deleteMany({ age: { $lt: 18 } })
+
+// 索引
+db.users.createIndex({ email: 1 }, { unique: true })
+db.users.createIndex({ name: "text" })</code></pre>
+  </div>
+</div>
+
+<!-- ==================== REDIS ==================== -->
+<div class="section" id="sec-redis">
+  <h1>Redis</h1>
+  <p>在 WSL2 中安装和配置 Redis 缓存服务。</p>
+
+  <h2>安装</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装
+sudo apt install -y redis-server
+
+# 启动
+sudo systemctl start redis
+sudo systemctl enable redis
+
+# 测试连接
+redis-cli ping  # 返回 PONG</code></pre>
+  </div>
+
+  <h2>Docker 运行 Redis</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>docker run -d \
+  --name redis-dev \
+  -p 6379:6379 \
+  -v redis-data:/data \
+  redis:7-alpine \
+  redis-server --appendonly yes --requirepass "yourpassword"</code></pre>
+  </div>
+
+  <h2>常用命令</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Redis CLI</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 字符串
+SET key "value"
+GET key
+SET session:abc123 '{"user_id":1}' EX 3600  # 带过期时间
+
+# 哈希
+HSET user:1 name "Alice" email "alice@example.com"
+HGETALL user:1
+
+# 列表
+LPUSH queue:tasks "task1" "task2"
+RPOP queue:tasks
+
+# 集合
+SADD tags:post:1 "python" "redis" "docker"
+SMEMBERS tags:post:1
+
+# 有序集合
+ZADD leaderboard 100 "Alice" 85 "Bob" 92 "Charlie"
+ZREVRANGE leaderboard 0 9 WITHSCORES  # Top 10
+
+# 发布/订阅
+SUBSCRIBE channel:notifications
+PUBLISH channel:notifications "Hello!"</code></pre>
+  </div>
+</div>
+
+<!-- ==================== DOCKER ==================== -->
+<div class="section" id="sec-docker">
+  <h1>Docker 配置</h1>
+  <p>在 WSL2 中使用 Docker 进行容器化开发。</p>
+
+  <h2>安装 Docker Desktop（推荐）</h2>
+  <p>Windows 上安装 Docker Desktop，它会自动与 WSL2 集成：</p>
+  <div class="steps">
+    <div class="step">
+      <h4>下载安装 Docker Desktop for Windows</h4>
+      <p>从 Docker 官网下载并安装。</p>
+    </div>
+    <div class="step">
+      <h4>启用 WSL2 集成</h4>
+      <p>Settings → Resources → WSL Integration → 启用你的发行版</p>
+    </div>
+    <div class="step">
+      <h4>验证安装</h4>
+      <p>在 WSL 终端中运行 <code>docker --version</code></p>
+    </div>
+  </div>
+
+  <h2>或在 WSL 中直接安装 Docker Engine</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 添加 Docker 官方 GPG 密钥
+sudo apt update
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+# 添加仓库
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 安装
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io \
+  docker-buildx-plugin docker-compose-plugin
+
+# 将当前用户加入 docker 组（免 sudo）
+sudo usermod -aG docker $USER
+newgrp docker
+
+# 启动
+sudo systemctl start docker
+sudo systemctl enable docker</code></pre>
+  </div>
+
+  <h2>Docker Compose 模板</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">YAML (docker-compose.yml)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://appuser:apppass@db:5432/myapp
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppass
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d myapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:</code></pre>
+  </div>
+
+  <h2>Dockerfile 最佳实践</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Dockerfile (Node.js)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 多阶段构建
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package*.json pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 appuser
+COPY --from=builder --chown=appuser:nodejs /app/dist ./dist
+COPY --from=deps --chown=appuser:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=appuser:nodejs /app/package.json ./
+USER appuser
+EXPOSE 3000
+CMD ["node", "dist/index.js"]</code></pre>
+  </div>
+</div>
+
+<!-- ==================== K8S ==================== -->
+<div class="section" id="sec-k8s">
+  <h1>Kubernetes</h1>
+  <p>在 WSL2 中搭建本地 Kubernetes 开发环境。</p>
+
+  <h2>使用 Docker Desktop 内置 K8s</h2>
+  <p>Docker Desktop → Settings → Kubernetes → Enable Kubernetes → Apply & Restart</p>
+
+  <h2>或使用 k3d（轻量级）</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装 kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+# 安装 k3d
+curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+
+# 创建集群
+k3d cluster create dev-cluster --api-port 6550 -p "8080:80@loadbalancer" --agents 2
+
+# 查看集群
+kubectl get nodes
+kubectl get pods -A</code></pre>
+  </div>
+</div>
+
+<!-- ==================== NGINX ==================== -->
+<div class="section" id="sec-nginx">
+  <h1>Nginx 配置</h1>
+  <p>在 WSL2 中使用 Nginx 作为反向代理和静态文件服务器。</p>
+
+  <h2>安装与基本配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 安装
+sudo apt install -y nginx
+
+# 启动
+sudo systemctl start nginx
+sudo systemctl enable nginx
+
+# 测试配置
+sudo nginx -t
+
+# 重新加载
+sudo nginx -s reload</code></pre>
+  </div>
+
+  <h2>反向代理配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Nginx</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># /etc/nginx/sites-available/myapp
+server {
+    listen 80;
+    server_name localhost;
+
+    # 静态文件
+    location / {
+        root /var/www/myapp/dist;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # API 反向代理
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # WebSocket
+    location /ws/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}</code></pre>
+  </div>
+</div>
+
+<!-- ==================== CI ==================== -->
+<div class="section" id="sec-ci">
+  <h1>CI/CD 流水线</h1>
+  <p>在 WSL2 中配置和测试 CI/CD 流水线。</p>
+
+  <h2>GitHub Actions</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">YAML (.github/workflows/ci.yml)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_pass
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        run: pnpm test
+        env:
+          DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db
+
+      - name: Build
+        run: pnpm build
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        run: echo "Deploy to production..."</code></pre>
+  </div>
+</div>
+
+<!-- ==================== GIT ==================== -->
+<div class="section" id="sec-git">
+  <h1>Git 完全指南</h1>
+  <p>在 WSL2 中配置和使用 Git 进行版本控制。</p>
+
+  <h2>初始配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 基本配置
+git config --global user.name "Your Name"
+git config --global user.email "your@email.com"
+git config --global core.editor "code --wait"
+git config --global core.autocrlf false
+git config --global init.defaultBranch main
+
+# 启用有用的设置
+git config --global pull.rebase true
+git config --global push.autoSetupRemote true
+git config --global fetch.prune true
+git config --global diff.colorMoved zebra
+
+# 设置别名
+git config --global alias.st "status -sb"
+git config --global alias.co "checkout"
+git config --global alias.br "branch"
+git config --global alias.cm "commit -m"
+git config --global alias.lg "log --oneline --graph --all --decorate"
+git config --global alias.last "log -1 HEAD --stat"
+git config --global alias.unstage "reset HEAD --"
+
+# 配置 SSH 代理转发（使用 Windows 的 SSH 导航）
+git config --global core.sshCommand "/mnt/c/Windows/System32/OpenSSH/ssh.exe"</code></pre>
+  </div>
+
+  <h2>SSH 密钥配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 生成 SSH 密钥
+ssh-keygen -t ed25519 -C "your@email.com"
+
+# 启动 ssh-agent
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+# 复制公钥
+cat ~/.ssh/id_ed25519.pub
+# 将输出添加到 GitHub → Settings → SSH Keys
+
+# 测试连接
+ssh -T git@github.com</code></pre>
+  </div>
+
+  <h2>Git 工作流</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># Git Flow 初始化
+git flow init
+
+# 功能开发
+git flow feature start new-feature
+# ... 开发 ...
+git flow feature finish new-feature
+
+# 发布流程
+git flow release start v1.0.0
+git flow release finish v1.0.0
+
+# 常用操作
+git stash                    # 暂存当前修改
+git stash pop                # 恢复暂存的修改
+git cherry-pick &lt;commit&gt;     # 摘取特定提交
+git rebase -i HEAD~3         # 交互式变基
+git bisect start             # 二分查找 bug</code></pre>
+  </div>
+</div>
+
+<!-- ==================== SSH ==================== -->
+<div class="section" id="sec-ssh">
+  <h1>SSH 远程连接</h1>
+  <p>在 WSL2 中配置 SSH 客户端和服务端。</p>
+
+  <h2>SSH 客户端配置</h2>
+  <p>编辑 <code>~/.ssh/config</code>：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">SSH Config</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 生产服务器
+Host prod
+    HostName 192.168.1.100
+    User deploy
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519
+
+# 通过跳板机连接内网
+Host internal-server
+    HostName 10.0.0.50
+    User admin
+    ProxyJump jump-server
+
+Host jump-server
+    HostName jump.example.com
+    User jumpuser
+    IdentityFile ~/.ssh/id_ed25519
+
+# GitHub
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519</code></pre>
+  </div>
+
+  <h2>SSH 端口转发</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 本地端口转发（将远程数据库映射到本地）
+ssh -L 3306:localhost:3306 user@remote-server
+
+# 远程端口转发（将本地服务暴露到远程）
+ssh -R 8080:localhost:3000 user@remote-server
+
+# 动态端口转发（SOCKS 代理）
+ssh -D 1080 user@remote-server</code></pre>
+  </div>
+</div>
+
+<!-- ==================== NETWORK ==================== -->
+<div class="section" id="sec-network">
+  <h1>网络与端口</h1>
+  <p>WSL2 网络架构和端口映射配置。</p>
+
+  <h2>网络架构</h2>
+  <div class="alert info">WSL2 使用虚拟化网络，拥有独立的 IP 地址。从 Windows 访问 WSL 服务通常通过 localhost 转发。</div>
+
+  <h2>端口映射</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 查看 WSL IP
+wsl hostname -I
+
+# Windows 端口转发（如果 localhost 不通）
+netsh interface portproxy add v4tov4 listenport=3000 listenaddress=0.0.0.0 connectport=3000 connectaddress=$(wsl hostname -I | %{$_.Trim()})
+
+# 查看已配置的端口转发
+netsh interface portproxy show all
+
+# 删除端口转发
+netsh interface portproxy delete v4tov4 listenport=3000 listenaddress=0.0.0.0</code></pre>
+  </div>
+
+  <h2>防火墙配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell (管理员)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 允许 WSL 入站连接
+New-NetFirewallRule -DisplayName "WSL" -Direction Inbound -InterfaceAlias "vEthernet (WSL)" -Action Allow</code></pre>
+  </div>
+
+  <h2>DNS 配置</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 查看当前 DNS
+cat /etc/resolv.conf
+
+# 手动配置 DNS（编辑 /etc/resolv.conf）
+# 如果 WSL 自动生成的 DNS 不工作
+sudo rm /etc/resolv.conf
+echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
+echo "nameserver 223.5.5.5" | sudo tee -a /etc/resolv.conf
+
+# 防止 WSL 自动覆盖（编辑 /etc/wsl.conf）
+[network]
+generateResolvConf=false</code></pre>
+  </div>
+</div>
+
+<!-- ==================== PERF ==================== -->
+<div class="section" id="sec-perf">
+  <h1>性能优化</h1>
+  <p>优化 WSL2 开发环境的性能。</p>
+
+  <h2>文件系统性能</h2>
+  <div class="alert warn">最重要的优化：将项目文件放在 Linux 文件系统中（~/），不要放在 /mnt/c/ 下。</div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>Linux 文件系统</h4>
+      <p><code>~/projects/</code> — 原生 ext4，性能最佳</p>
+      <p><span class="tag green">推荐</span></p>
+    </div>
+    <div class="card">
+      <h4>Windows 挂载</h4>
+      <p><code>/mnt/c/projects/</code> — 9p 协议，I/O 慢 3-5 倍</p>
+      <p><span class="tag orange">不推荐</span></p>
+    </div>
+  </div>
+
+  <h2>VS Code Remote WSL</h2>
+  <p>使用 VS Code 的 Remote - WSL 扩展，在 Windows 中编辑 Linux 文件系统中的项目，获得最佳体验：</p>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 在项目目录中打开 VS Code
+cd ~/projects/my-app
+code .</code></pre>
+  </div>
+
+  <h2>node_modules 性能</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 使用 pnpm（硬链接，节省磁盘和 I/O）
+npm install -g pnpm
+
+# 如果使用 Docker，挂载匿名卷避免 /mnt 性能问题
+# docker-compose.yml
+# volumes:
+#   - .:/app
+#   - /app/node_modules  # 匿名卷，不映射回 Windows</code></pre>
+  </div>
+
+  <h2>磁盘空间回收</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 压缩 WSL 虚拟磁盘（释放未使用空间）
+wsl --shutdown
+# 使用 diskpart
+diskpart
+# select vdisk file="C:\Users\用户名\AppData\Local\Packages\Canonical...\ext4.vhdx"
+# compact vdisk
+# exit
+
+# 或使用 Hyper-V PowerShell
+Optimize-VHD -Path "path\to\ext4.vhdx" -Mode Full</code></pre>
+  </div>
+</div>
+
+<!-- ==================== FAQ ==================== -->
+<div class="section" id="sec-faq">
+  <h1>常见问题排查</h1>
+  <p>WSL2 开发中的常见问题和解决方案。</p>
+
+  <h2>WSL 无法启动</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 重置 WSL
+wsl --shutdown
+wsl --unregister Ubuntu-24.04
+wsl --install -d Ubuntu-24.04
+
+# 更新 WSL
+wsl --update
+
+# 检查虚拟化是否启用
+systeminfo | findstr /i "虚拟化"</code></pre>
+  </div>
+
+  <h2>网络问题</h2>
+  <div class="alert info">如果 localhost 无法访问 WSL 服务，尝试以下方法：</div>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 1. 检查服务是否绑定到 0.0.0.0（不是 127.0.0.1）
+# 应用启动时使用 --host 0.0.0.0
+
+# 2. 检查 WSL IP
+ip addr show eth0
+
+# 3. 重启 WSL 网络
+sudo systemctl restart systemd-networkd</code></pre>
+  </div>
+
+  <h2>DNS 解析失败</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 修复 DNS
+sudo rm /etc/resolv.conf
+echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
+echo "nameserver 223.5.5.5" | sudo tee -a /etc/resolv.conf
+
+# 防止覆盖
+sudo tee /etc/wsl.conf &lt;&lt;'EOF'
+[network]
+generateResolvConf=false
+EOF
+
+# 重启 WSL</code></pre>
+  </div>
+
+  <h2>文件权限问题</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">INI (/etc/wsl.conf)</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code>[automount]
+enabled=true
+options="metadata,umask=22,fmask=11"</code></pre>
+  </div>
+
+  <h2>内存占用过高</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 查看 WSL 内存使用
+wsl -d Ubuntu -- free -h
+
+# 释放内存
+wsl -d Ubuntu -- sudo sh -c "echo 3 > /proc/sys/vm/drop_caches"
+
+# 配置自动回收（.wslconfig）
+[wsl2]
+memory=8GB
+[experimental]
+autoMemoryReclaim=gradual</code></pre>
+  </div>
+
+  <h2>systemd 不工作</h2>
+  <div class="code-block">
+    <div class="code-header"><span class="lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    <pre><code># 确认 /etc/wsl.conf 中有
+[boot]
+systemd=true
+
+# 确认 WSL 版本
+wsl --version  # 需要 0.67.6+
+
+# 检查 systemd 状态
+systemctl status
+ps aux | grep systemd</code></pre>
+  </div>
+</div>
+
+<!-- ==================== CHEATSHEET ==================== -->
+<div class="section" id="sec-cheatsheet">
+  <h1>命令速查表</h1>
+  <p>WSL 开发中常用的命令和快捷键参考。</p>
+
+  <h2>WSL 管理命令</h2>
+  <table>
+    <tr><th>命令</th><th>说明</th></tr>
+    <tr><td><code>wsl --install</code></td><td>一键安装 WSL</td></tr>
+    <tr><td><code>wsl --list --verbose</code></td><td>列出所有发行版</td></tr>
+    <tr><td><code>wsl --list --online</code></td><td>列出可安装的发行版</td></tr>
+    <tr><td><code>wsl --set-default &lt;distro&gt;</code></td><td>设置默认发行版</td></tr>
+    <tr><td><code>wsl --set-version &lt;distro&gt; 2</code></td><td>转换为 WSL2</td></tr>
+    <tr><td><code>wsl --shutdown</code></td><td>关闭所有 WSL 实例</td></tr>
+    <tr><td><code>wsl --terminate &lt;distro&gt;</code></td><td>终止指定实例</td></tr>
+    <tr><td><code>wsl --update</code></td><td>更新 WSL 内核</td></tr>
+    <tr><td><code>wsl --export &lt;distro&gt; file.tar</code></td><td>导出备份</td></tr>
+    <tr><td><code>wsl --import &lt;name&gt; &lt;path&gt; file.tar</code></td><td>导入备份</td></tr>
+  </table>
+
+  <h2>Linux 常用命令</h2>
+  <table>
+    <tr><th>命令</th><th>说明</th></tr>
+    <tr><td><code>ls -la</code></td><td>列出所有文件（含隐藏）</td></tr>
+    <tr><td><code>cd -</code></td><td>返回上一个目录</td></tr>
+    <tr><td><code>find . -name "*.ts"</code></td><td>按名称查找文件</td></tr>
+    <tr><td><code>grep -rn "pattern" .</code></td><td>递归搜索文本</td></tr>
+    <tr><td><code>du -sh *</code></td><td>查看目录大小</td></tr>
+    <tr><td><code>df -h</code></td><td>查看磁盘使用情况</td></tr>
+    <tr><td><code>htop</code></td><td>交互式进程管理器</td></tr>
+    <tr><td><code>tail -f /var/log/syslog</code></td><td>实时查看日志</td></tr>
+    <tr><td><code>chmod +x script.sh</code></td><td>添加执行权限</td></tr>
+    <tr><td><code>tar -xzf file.tar.gz</code></td><td>解压 tar.gz</td></tr>
+    <tr><td><code>curl -X POST url -d '{}'</code></td><td>发送 HTTP 请求</td></tr>
+    <tr><td><code>lsof -i :3000</code></td><td>查看占用端口的进程</td></tr>
+    <tr><td><code>kill -9 $(lsof -t -i:3000)</code></td><td>杀死占用端口的进程</td></tr>
+  </table>
+
+  <h2>Git 速查</h2>
+  <table>
+    <tr><th>命令</th><th>说明</th></tr>
+    <tr><td><code>git st</code></td><td>简洁状态</td></tr>
+    <tr><td><code>git lg</code></td><td>图形化日志</td></tr>
+    <tr><td><code>git add -p</code></td><td>交互式暂存</td></tr>
+    <tr><td><code>git commit --amend</code></td><td>修改最近提交</td></tr>
+    <tr><td><code>git rebase -i HEAD~3</code></td><td>交互式变基</td></tr>
+    <tr><td><code>git stash && git stash pop</code></td><td>暂存/恢复</td></tr>
+    <tr><td><code>git cherry-pick &lt;hash&gt;</code></td><td>摘取提交</td></tr>
+    <tr><td><code>git diff --cached</code></td><td>查看已暂存的差异</td></tr>
+    <tr><td><code>git clean -fd</code></td><td>清理未跟踪文件</td></tr>
+  </table>
+
+  <h2>Docker 速查</h2>
+  <table>
+    <tr><th>命令</th><th>说明</th></tr>
+    <tr><td><code>docker ps -a</code></td><td>列出所有容器</td></tr>
+    <tr><td><code>docker images</code></td><td>列出镜像</td></tr>
+    <tr><td><code>docker exec -it &lt;id&gt; bash</code></td><td>进入容器</td></tr>
+    <tr><td><code>docker logs -f &lt;id&gt;</code></td><td>查看容器日志</td></tr>
+    <tr><td><code>docker compose up -d</code></td><td>后台启动服务</td></tr>
+    <tr><td><code>docker compose down -v</code></td><td>停止并删除卷</td></tr>
+    <tr><td><code>docker system prune -a</code></td><td>清理未使用的资源</td></tr>
+    <tr><td><code>docker build -t app:dev .</code></td><td>构建镜像</td></tr>
+  </table>
+
+  <h2>快捷键</h2>
+  <table>
+    <tr><th>快捷键</th><th>说明</th></tr>
+    <tr><td><code>Ctrl+R</code></td><td>反向搜索命令历史</td></tr>
+    <tr><td><code>Ctrl+A / Ctrl+E</code></td><td>跳到行首/行尾</td></tr>
+    <tr><td><code>Ctrl+W</code></td><td>删除前一个单词</td></tr>
+    <tr><td><code>Ctrl+U / Ctrl+K</code></td><td>删除到行首/行尾</td></tr>
+    <tr><td><code>Ctrl+L</code></td><td>清屏</td></tr>
+    <tr><td><code>Ctrl+D</code></td><td>退出当前 shell</td></tr>
+    <tr><td><code>!!</code></td><td>重复上一条命令</td></tr>
+    <tr><td><code>!$</code></td><td>上一条命令的最后一个参数</td></tr>
+    <tr><td><code>Alt+.</code></td><td>插入上一条命令的最后一个参数</td></tr>
+  </table>
+</div>
+
+</main>
+
+<script>
+// Section navigation
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) {
+    sec.classList.add('active');
+    sec.style.animation = 'none';
+    sec.offsetHeight;
+    sec.style.animation = '';
+  }
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(item => {
+    if (item.getAttribute('onclick')?.includes("'" + id + "'")) {
+      item.classList.add('active');
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// Toggle sidebar (mobile)
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Theme toggle
+function toggleTheme() {
+  const body = document.body;
+  const isLight = body.getAttribute('data-theme') === 'light';
+  body.setAttribute('data-theme', isLight ? '' : 'light');
+  document.getElementById('themeBtn').innerHTML = isLight ? '&#9790; 主题' : '&#9728; 主题';
+  localStorage.setItem('theme', isLight ? 'dark' : 'light');
+}
+
+// Load saved theme
+if (localStorage.getItem('theme') === 'light') {
+  document.body.setAttribute('data-theme', 'light');
+  document.getElementById('themeBtn').innerHTML = '&#9728; 主题';
+}
+
+// Copy code
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '已复制!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '复制';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Tab switching
+function switchTab(tab, group) {
+  const parent = tab.closest('.tabs');
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const idx = Array.from(parent.children).indexOf(tab);
+  const contents = tab.closest('.section').querySelectorAll(`.tab-content[data-group="${group}"]`);
+  contents.forEach((c, i) => {
+    c.classList.toggle('active', i === idx);
+  });
+}
+
+// Search
+function handleSearch(query) {
+  if (!query.trim()) return;
+  query = query.toLowerCase();
+  const sections = document.querySelectorAll('.section');
+  let found = false;
+  sections.forEach(sec => {
+    const text = sec.textContent.toLowerCase();
+    if (text.includes(query)) {
+      const id = sec.id.replace('sec-', '');
+      showSection(id);
+      found = true;
+      // Highlight matches
+      sec.querySelectorAll('code').forEach(code => {
+        if (code.textContent.toLowerCase().includes(query)) {
+          code.style.background = 'rgba(88,166,255,0.2)';
+          code.style.borderRadius = '3px';
+          setTimeout(() => {
+            code.style.background = '';
+          }, 3000);
+        }
+      });
+    }
+  });
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('searchInput').blur();
+    document.getElementById('sidebar').classList.remove('open');
+  }
+});
+
+// Click outside sidebar closes it (mobile)
+document.addEventListener('click', (e) => {
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !e.target.closest('.menu-btn')) {
+    sidebar.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>
